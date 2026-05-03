@@ -63,7 +63,7 @@ export const PerformanceIndicators: React.FC<PerformanceIndicatorsProps> = ({
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2 p-2 bg-gray-50 border border-gray-200 rounded-md">
+    <div className="flex flex-wrap items-center gap-2 p-2 bg-muted border border-border rounded-md">
       {/* Indicador de carga total */}
       <TooltipProvider>
         <Tooltip>

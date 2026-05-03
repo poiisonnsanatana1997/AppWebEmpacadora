@@ -1,6 +1,6 @@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Form, FormField, FormItem, FormLabel, FormControl, FormMessage } from '@/components/ui/form';
-import { Edit3, Upload } from 'lucide-react';
+import { Edit3 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -8,24 +8,12 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Textarea } from '@/components/ui/textarea';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { z } from 'zod';
+import { proveedorFormSchema, type ProveedorFormData } from '@/schemas/proveedorFormSchema';
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import type { ProveedorCompletoDto, ActualizarProveedorDto } from '@/types/Proveedores/proveedores.types';
 import { SituacionFiscalUploader } from './SituacionFiscalUploader';
-
-// Schema para el formulario
-const formSchema = z.object({
-  nombre: z.string().min(1, "El nombre es requerido").max(100, "Máximo 100 caracteres"),
-  rfc: z.string().max(13, "Máximo 13 caracteres").optional(),
-  telefono: z.string().max(20, "Máximo 20 caracteres").optional(),
-  correo: z.string().email("Correo inválido").max(100, "Máximo 100 caracteres").optional().or(z.literal('')),
-  direccionFiscal: z.string().max(200, "Máximo 200 caracteres").optional(),
-  activo: z.boolean().optional(),
-  situacionFiscal: z.any().optional(),
-});
-
-type FormData = z.infer<typeof formSchema>;
+import { logError } from '@/utils/logger';
 
 interface ActualizarProveedorModalProps {
   isOpen: boolean;
@@ -43,8 +31,8 @@ export function ActualizarProveedorModal({
   const [isLoading, setIsLoading] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
 
-  const form = useForm<FormData>({
-    resolver: zodResolver(formSchema),
+  const form = useForm<ProveedorFormData>({
+    resolver: zodResolver(proveedorFormSchema),
     defaultValues: {
       nombre: '',
       rfc: '',
@@ -56,7 +44,6 @@ export function ActualizarProveedorModal({
     }
   });
 
-  // Efecto para inicializar el formulario cuando se abre el modal
   useEffect(() => {
     if (isOpen && proveedor) {
       form.reset({
@@ -72,7 +59,7 @@ export function ActualizarProveedorModal({
     }
   }, [isOpen, proveedor, form]);
 
-  const handleSubmit = async (data: FormData) => {
+  const handleSubmit = async (data: ProveedorFormData) => {
     try {
       setIsLoading(true);
       const proveedorData: ActualizarProveedorDto = {
@@ -87,18 +74,12 @@ export function ActualizarProveedorModal({
       await onSubmit(proveedorData);
       toast.success('Proveedor actualizado correctamente');
       onClose();
-    } catch (error) {
-      console.error('Error al actualizar el proveedor:', error);
+    } catch (err) {
+      logError('Error al actualizar el proveedor', err);
       toast.error('Error al actualizar el proveedor');
     } finally {
       setIsLoading(false);
     }
-  };
-
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0] || null;
-    setSelectedFile(file);
-    form.setValue('situacionFiscal', file);
   };
 
   if (!proveedor) return null;
@@ -107,10 +88,10 @@ export function ActualizarProveedorModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] p-0">
         <ScrollArea className="max-h-[90vh]">
-          <div className="p-4">
+          <div className="p-6">
             <DialogHeader className="mb-4">
               <DialogTitle className="flex items-center gap-2">
-                <Edit3 className="h-5 w-5 text-blue-600" />
+                <Edit3 className="h-5 w-5 text-primary" />
                 Actualizar Proveedor
               </DialogTitle>
               <DialogDescription>
@@ -142,7 +123,7 @@ export function ActualizarProveedorModal({
                         <FormItem>
                           <FormLabel>RFC</FormLabel>
                           <FormControl>
-                            <Input type="text" placeholder="RFC del proveedor" {...field} />
+                            <Input type="text" placeholder="RFC del proveedor" {...field} value={field.value ?? ''} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -155,7 +136,7 @@ export function ActualizarProveedorModal({
                         <FormItem>
                           <FormLabel>Teléfono</FormLabel>
                           <FormControl>
-                            <Input type="tel" placeholder="Teléfono del proveedor" {...field} />
+                            <Input type="tel" placeholder="Teléfono del proveedor" {...field} value={field.value ?? ''} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -168,7 +149,7 @@ export function ActualizarProveedorModal({
                         <FormItem>
                           <FormLabel>Correo Electrónico</FormLabel>
                           <FormControl>
-                            <Input type="email" placeholder="correo@ejemplo.com" {...field} />
+                            <Input type="email" placeholder="correo@ejemplo.com" {...field} value={field.value ?? ''} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -184,10 +165,11 @@ export function ActualizarProveedorModal({
                         <FormItem>
                           <FormLabel>Dirección Fiscal</FormLabel>
                           <FormControl>
-                            <Textarea 
-                              placeholder="Dirección fiscal del proveedor" 
+                            <Textarea
+                              placeholder="Dirección fiscal del proveedor"
                               className="min-h-[100px]"
-                              {...field} 
+                              {...field}
+                              value={field.value ?? ''}
                             />
                           </FormControl>
                           <FormMessage />
@@ -197,7 +179,7 @@ export function ActualizarProveedorModal({
                     <FormField
                       control={form.control}
                       name="situacionFiscal"
-                      render={({ field }) => (
+                      render={() => (
                         <FormItem>
                           <FormLabel>Situación Fiscal</FormLabel>
                           <FormControl>
@@ -217,8 +199,8 @@ export function ActualizarProveedorModal({
                         <FormItem className="flex flex-row items-center gap-2">
                           <FormLabel>Activo</FormLabel>
                           <FormControl>
-                            <Switch 
-                              checked={field.value} 
+                            <Switch
+                              checked={field.value}
                               onChange={field.onChange}
                             />
                           </FormControl>
@@ -244,4 +226,4 @@ export function ActualizarProveedorModal({
   );
 }
 
-export default ActualizarProveedorModal; 
+export default ActualizarProveedorModal;

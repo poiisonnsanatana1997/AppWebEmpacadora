@@ -151,7 +151,7 @@ export function Indicators({ ordenesPendientesHoy, pesoTotalRecibidoHoy, loading
           <IndicatorValue aria-live="polite">
             {loading ? (
               <LoadingContainer>
-                <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-gray-400" />
+                <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-muted-foreground" />
                 <span className="sr-only">Cargando órdenes pendientes</span>
               </LoadingContainer>
             ) : (
@@ -184,7 +184,7 @@ export function Indicators({ ordenesPendientesHoy, pesoTotalRecibidoHoy, loading
           <IndicatorValue aria-live="polite">
             {loading ? (
               <LoadingContainer>
-                <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-gray-400" />
+                <Loader2 className="h-4 w-4 sm:h-5 sm:w-5 animate-spin text-muted-foreground" />
                 <span className="sr-only">Cargando peso recibido</span>
               </LoadingContainer>
             ) : (

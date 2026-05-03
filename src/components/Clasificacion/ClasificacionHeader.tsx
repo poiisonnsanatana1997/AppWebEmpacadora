@@ -1,11 +1,8 @@
 import { ClipboardList, ArrowLeft } from 'lucide-react';
 import { Button } from '../ui/button';
 import React from 'react';
-import { PedidoCompletoDTO, ClasificacionCompletaDTO } from '../../types/OrdenesEntrada/ordenesEntradaCompleto.types';
-import { Card, CardContent, CardHeader, CardTitle } from '../ui/card';
 import { Badge } from '../ui/badge';
-import { Separator } from '../ui/separator';
-import { ESTADO_ORDEN } from '../../types/OrdenesEntrada/ordenesEntrada.types';
+import { EstadoOrdenBadge } from '@/components/ui/status-badges';
 
 interface ClasificacionHeaderProps {
   orden: {
@@ -18,7 +15,6 @@ interface ClasificacionHeaderProps {
       variedad?: string;
     };
   };
-  clasificaciones: any[];
 }
 
 export const ClasificacionHeader: React.FC<ClasificacionHeaderProps> = ({ orden }) => (
@@ -38,19 +34,9 @@ export const ClasificacionHeader: React.FC<ClasificacionHeaderProps> = ({ orden 
     <div className="flex flex-col sm:items-end gap-1">
       {/* Línea principal con orden y estatus */}
       <div className="flex flex-wrap items-center gap-2">
-        <ClipboardList className="h-4 w-4 text-gray-700 flex-shrink-0" />
+        <ClipboardList className="h-4 w-4 text-foreground flex-shrink-0" />
         <span className="text-sm sm:text-base font-bold">Orden #{orden.codigo}</span>
-        <span className={`px-2 py-0.5 rounded text-xs font-semibold ${
-          orden.estatus === ESTADO_ORDEN.PENDIENTE ? 'bg-yellow-200 text-yellow-800' :
-          orden.estatus === ESTADO_ORDEN.PROCESANDO ? 'bg-blue-200 text-blue-800' :
-          orden.estatus === ESTADO_ORDEN.RECIBIDA ? 'bg-green-200 text-green-800' :
-          orden.estatus === ESTADO_ORDEN.CLASIFICANDO ? 'bg-purple-200 text-purple-800' :
-          orden.estatus === ESTADO_ORDEN.CLASIFICADO ? 'bg-indigo-200 text-indigo-800' :
-          orden.estatus === ESTADO_ORDEN.CANCELADA ? 'bg-red-200 text-red-800' :
-          'bg-gray-200 text-gray-800'
-        }`}>
-          {orden.estatus}
-        </span>
+        <EstadoOrdenBadge estado={orden.estatus} />
       </div>
       
       {/* Información del producto y proveedor en línea */}
@@ -67,7 +53,7 @@ export const ClasificacionHeader: React.FC<ClasificacionHeaderProps> = ({ orden 
             )}
           </>
         )}
-        <span className="text-gray-500">
+        <span className="text-muted-foreground">
           Proveedor: {orden.proveedor?.razonSocial || 'Sin proveedor'}
         </span>
       </div>

@@ -241,7 +241,7 @@ export const CrearClienteModal: React.FC<CrearClienteModalProps> = ({
                       }}
                     />
                   </FormControl>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted-foreground">
                     Solo archivos PDF. Máximo 5MB.
                   </p>
                   <FormMessage />

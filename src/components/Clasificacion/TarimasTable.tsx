@@ -6,10 +6,12 @@ import {
   getSortedRowModel,
   flexRender,
   ColumnDef,
+  SortingState,
 } from '@tanstack/react-table';
 import { TarimaClasificacionDTO } from '@/types/OrdenesEntrada/ordenesEntradaCompleto.types';
 import { Button } from '../ui/button';
 import { Eye, Trash2 } from 'lucide-react';
+import { TipoBadge, EstatusTarimaBadge } from '@/components/ui/status-badges';
 import { FilterInput } from '../OrdenesEntrada/FilterInput';
 import { FilterSelect } from '../OrdenesEntrada/FilterSelect';
 import { TarimasService } from '@/services/tarimas.service';
@@ -61,22 +63,26 @@ const TIPO_OPTIONS = [
 const PAGE_SIZE_OPTIONS = [10, 20, 30, 40, 50];
 
 export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetail, onDeleteClasificacion, onTarimasChange, clasificacionFinalizada = false }) => {
-  const [sorting, setSorting] = React.useState([]);
+  const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<any[]>([]);
   const [currentPage, setCurrentPage] = React.useState(1);
   const [pageSize, setPageSize] = React.useState(10);
   const [isDeleting, setIsDeleting] = React.useState(false);
-  
+
   // Estado local para las tarimas
   const [localTarimas, setLocalTarimas] = React.useState<TarimaClasificacionDTO[]>(tarimas);
-  
+
   // Sincronizar estado local con props cuando cambien
   React.useEffect(() => {
     setLocalTarimas(tarimas);
   }, [tarimas]);
 
-  const handleDeleteClasificacion = async (idTarima: number, idClasificacion: number) => {
-    // Verificar si la clasificación está finalizada
+  // Reiniciar página al cambiar filtros
+  React.useEffect(() => {
+    setCurrentPage(1);
+  }, [columnFilters]);
+
+  const handleDeleteClasificacion = React.useCallback(async (idTarima: number, idClasificacion: number) => {
     if (clasificacionFinalizada) {
       toast.error('No se puede eliminar', {
         description: 'No se pueden eliminar clasificaciones cuando la clasificación está finalizada.',
@@ -87,32 +93,21 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
 
     try {
       setIsDeleting(true);
-      
-      // 1. Eliminar de la API
+
       await TarimasService.eliminarClasificacionTarima(idTarima, idClasificacion);
-      
-      // 2. Actualizar estado local inmediatamente (feedback visual)
+
       const updatedTarimas = localTarimas.filter(
         tarima => !(tarima.idTarima === idTarima && tarima.idClasificacion === idClasificacion)
       );
       setLocalTarimas(updatedTarimas);
-      
-      // 3. Notificar al componente padre sobre el cambio
-      if (onTarimasChange) {
-        onTarimasChange(updatedTarimas);
-      }
-      
-      // 4. Callback personalizado si se proporciona
-      if (onDeleteClasificacion) {
-        await onDeleteClasificacion(idTarima, idClasificacion);
-      }
-      
-      // 5. Toast de confirmación
+
+      if (onTarimasChange) onTarimasChange(updatedTarimas);
+      if (onDeleteClasificacion) await onDeleteClasificacion(idTarima, idClasificacion);
+
       toast.success('Clasificación eliminada exitosamente', {
         description: 'La clasificación ha sido removida de la tarima',
         duration: 4000,
       });
-      
     } catch (error) {
       console.error('Error al eliminar la clasificación:', error);
       toast.error('Error al eliminar la clasificación', {
@@ -122,13 +117,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
     } finally {
       setIsDeleting(false);
     }
-  };
-
-  // Paginación manual
-  const paginatedTarimas = React.useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return localTarimas.slice(start, start + pageSize);
-  }, [localTarimas, currentPage, pageSize]);
+  }, [clasificacionFinalizada, localTarimas, onTarimasChange, onDeleteClasificacion]);
 
   const columns = React.useMemo<ColumnDef<TarimaClasificacionDTO>[]>(() => [
     {
@@ -149,7 +138,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
         );
       },
       cell: ({ row }) => (
-        <span className="font-medium text-slate-800">{row.original.tarima.codigo}</span>
+        <span className="font-medium text-foreground">{row.original.tarima.codigo}</span>
       ),
       filterFn: (row, columnId, value) =>
         row.original.tarima.codigo.toLowerCase().includes((value as string).toLowerCase()),
@@ -173,13 +162,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
         );
       },
       cell: ({ row }) => (
-        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-          row.original.tarima.estatus === 'COMPLETA'
-            ? 'bg-green-100 text-green-800'
-            : 'bg-yellow-100 text-yellow-800'
-        }`}>
-          {row.original.tarima.estatus}
-        </span>
+        <EstatusTarimaBadge estatus={row.original.tarima.estatus} />
       ),
       filterFn: (row, columnId, value) =>
         value === 'all' ? true : row.original.tarima.estatus === value,
@@ -203,15 +186,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
         );
       },
       cell: ({ row }) => (
-        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-          row.original.tipo === 'XL' ? 'bg-purple-100 text-purple-800' :
-          row.original.tipo === 'L' ? 'bg-blue-100 text-blue-800' :
-          row.original.tipo === 'M' ? 'bg-green-100 text-green-800' :
-          row.original.tipo === 'S' ? 'bg-orange-100 text-orange-800' :
-          'bg-red-100 text-red-800'
-        }`}>
-          {row.original.tipo}
-        </span>
+        <TipoBadge tipo={row.original.tipo} />
       ),
       filterFn: (row, columnId, value) =>
         value === 'all' ? true : row.original.tipo === value,
@@ -220,18 +195,18 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
       accessorKey: 'tarima.fechaRegistro',
       header: () => <span className="font-semibold">Fecha de Registro</span>,
       cell: ({ row }) => (
-        <span className="text-gray-600">{formatDate(row.original.tarima.fechaRegistro)}</span>
+        <span className="text-muted-foreground">{formatDate(row.original.tarima.fechaRegistro)}</span>
       ),
     },
     {
       accessorKey: 'cantidad',
       header: () => <span className="font-semibold">Cantidad de Cajas</span>,
-      cell: ({ row }) => <span className="text-slate-700">{row.original.cantidad}</span>,
+      cell: ({ row }) => <span className="text-foreground">{row.original.cantidad}</span>,
     },
     {
       accessorKey: 'peso',
       header: () => <span className="font-semibold">Peso Total</span>,
-      cell: ({ row }) => <span className="font-medium text-slate-800">{formatCurrency(row.original.peso)}</span>,
+      cell: ({ row }) => <span className="font-medium text-foreground">{formatCurrency(row.original.peso)}</span>,
     },
     {
       id: 'acciones',
@@ -242,7 +217,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
             variant="ghost"
             size="sm"
             onClick={() => onShowDetail(row.original)}
-            className="h-8 w-8 p-0 text-gray-600 hover:text-gray-800 hover:bg-gray-100 border border-gray-200 rounded-md transition-colors duration-200"
+            className="h-8 w-8 p-0 text-muted-foreground hover:text-foreground hover:bg-muted border border-border rounded-md transition-colors duration-200"
             title="Ver detalle"
           >
             <Eye className="h-4 w-4" />
@@ -253,7 +228,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
               variant="ghost"
               size="sm"
               disabled
-              className="h-8 w-8 p-0 text-gray-400 border border-gray-200 rounded-md cursor-not-allowed"
+              className="h-8 w-8 p-0 text-muted-foreground border border-border rounded-md cursor-not-allowed"
               title="No se puede eliminar - Clasificación finalizada"
             >
               <Trash2 className="h-4 w-4" />
@@ -271,7 +246,7 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
                 variant="ghost"
                 size="sm"
                 disabled={isDeleting}
-                className="h-8 w-8 p-0 text-red-600 hover:text-red-800 hover:bg-red-50 border border-red-200 rounded-md transition-colors duration-200 disabled:opacity-50"
+                className="h-8 w-8 p-0 text-destructive hover:text-destructive/80 hover:bg-destructive/10 border border-destructive/30 rounded-md transition-colors duration-200 disabled:opacity-50"
                 title="Eliminar clasificación"
               >
                 <Trash2 className="h-4 w-4" />
@@ -283,10 +258,10 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
       enableSorting: false,
       enableColumnFilter: false,
     },
-  ], [onShowDetail, handleDeleteClasificacion, isDeleting]);
+  ], [onShowDetail, handleDeleteClasificacion, isDeleting, clasificacionFinalizada]);
 
   const table = useReactTable({
-    data: paginatedTarimas,
+    data: localTarimas,
     columns,
     state: {
       sorting,
@@ -300,18 +275,24 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
     debugTable: false,
   });
 
-  const totalPages = Math.ceil(localTarimas.length / pageSize) || 1;
+  // Paginar sobre las filas ya filtradas y ordenadas por la tabla
+  const allFilteredRows = table.getRowModel().rows;
+  const totalPages = Math.ceil(allFilteredRows.length / pageSize) || 1;
+  const paginatedRows = allFilteredRows.slice(
+    (currentPage - 1) * pageSize,
+    currentPage * pageSize
+  );
 
   return (
     <div className="space-y-4">
       <div className="bg-white rounded-lg shadow p-4 overflow-x-auto">
         <div className="w-full min-w-[900px]">
           <table className="w-full border-separate border-spacing-0 text-sm">
-            <thead className="bg-gray-50 sticky top-0 z-10">
+            <thead className="bg-muted sticky top-0 z-10">
               {table.getHeaderGroups().map(headerGroup => (
                 <tr key={headerGroup.id}>
                   {headerGroup.headers.map(header => (
-                    <th key={header.id} className="px-3 py-2 align-top text-left font-semibold text-slate-700 border-b border-gray-200">
+                    <th key={header.id} className="px-3 py-2 align-top text-left font-semibold text-foreground border-b border-border">
                       {flexRender(header.column.columnDef.header, header.getContext())}
                     </th>
                   ))}
@@ -319,16 +300,16 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
               ))}
             </thead>
             <tbody>
-              {table.getRowModel().rows.length === 0 ? (
+              {paginatedRows.length === 0 ? (
                 <tr>
                   <td colSpan={columns.length} className="h-48 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                      <div className="bg-gray-50 rounded-full p-4">
+                      <div className="bg-muted rounded-full p-4">
                         <span className="text-4xl">📦</span>
                       </div>
                       <div className="space-y-2">
-                        <h3 className="text-lg font-semibold text-gray-700">No se encontraron tarimas</h3>
-                        <p className="text-sm text-gray-500 max-w-md">
+                        <h3 className="text-lg font-semibold text-foreground">No se encontraron tarimas</h3>
+                        <p className="text-sm text-muted-foreground max-w-md">
                           No hay tarimas que coincidan con los criterios de búsqueda actuales.
                           Intenta ajustar los filtros o agregar una nueva tarima.
                         </p>
@@ -337,10 +318,10 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
                   </td>
                 </tr>
               ) : (
-                table.getRowModel().rows.map(row => (
-                  <tr key={row.id} className="border-b border-gray-100 hover:bg-gray-50">
+                paginatedRows.map(row => (
+                  <tr key={row.id} className="border-b border-border hover:bg-muted">
                     {row.getVisibleCells().map(cell => (
-                      <td key={cell.id} className="px-3 py-2 align-middle text-slate-700">
+                      <td key={cell.id} className="px-3 py-2 align-middle text-foreground">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}

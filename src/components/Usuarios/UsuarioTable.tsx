@@ -1,11 +1,10 @@
-import React, { useMemo } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import styled from 'styled-components';
-import { UsuarioDto } from '../../types/Usuarios/usuarios.type';
+import { useState, useMemo } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import type { UsuarioDto } from '../../types/Usuarios/usuarios.type';
 import { Button } from '@/components/ui/button';
 import { UserX, ChevronDown, ChevronUp, ChevronsUpDown, Edit2, RefreshCw, X, Loader2, Users } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ActivoBadge } from '@/components/ui/status-badges';
 import {
   useReactTable,
   getCoreRowModel,
@@ -13,32 +12,17 @@ import {
   getSortedRowModel,
   getPaginationRowModel,
   flexRender,
-  ColumnDef,
-  SortingState,
-  ColumnFiltersState,
+  type ColumnDef,
+  type SortingState,
+  type ColumnFiltersState,
 } from '@tanstack/react-table';
 import { FilterInput } from '../../components/Usuarios/FilterInput';
 import { FilterSelect } from '../../components/Usuarios/FilterSelect';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
 
-// Styled Components
-const StatusBadge = styled(Badge)`
-  font-weight: 600;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    transform: scale(1.05);
-  }
-`;
-
-// Función auxiliar para formatear valores
-const formatCellValue = (value: any, fallbackText: string = 'No disponible') => {
+const formatCellValue = (value: unknown, fallbackText: string = 'No disponible') => {
   if (value === null || value === undefined || value === '') {
-    return (
-      <span className="text-gray-400 italic">
-        {fallbackText}
-      </span>
-    );
+    return <span className="text-muted-foreground italic">{fallbackText}</span>;
   }
   return String(value);
 };
@@ -47,19 +31,19 @@ interface UsuarioTableProps {
   usuarios: UsuarioDto[];
   loading: boolean;
   error: string | null;
-  onEdit: (id: number) => void;
-  onToggleStatus: (id: number, activo: boolean) => void;
+  onEdit: (usuario: UsuarioDto) => void;
+  onToggleStatus: (usuario: UsuarioDto, activo: boolean) => void;
 }
 
-export const UsuarioTable: React.FC<UsuarioTableProps> = ({
+export function UsuarioTable({
   usuarios,
   loading,
   error,
   onEdit,
   onToggleStatus,
-}) => {
-  const [sorting, setSorting] = React.useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+}: UsuarioTableProps) {
+  const [sorting, setSorting] = useState<SortingState>([]);
+  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
   const columns = useMemo<ColumnDef<UsuarioDto>[]>(() => [
     {
@@ -71,7 +55,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Usuario
               {column.getIsSorted() === "asc" ? (
@@ -92,14 +76,11 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
           </div>
         );
       },
-      cell: ({ row }) => {
-        const username = row.getValue('username') as string;
-        return (
-          <div className="font-medium">
-            {formatCellValue(username, 'Sin usuario')}
-          </div>
-        );
-      },
+      cell: ({ row }) => (
+        <div className="font-medium">
+          {formatCellValue(row.getValue('username'), 'Sin usuario')}
+        </div>
+      ),
       filterFn: (row, id, value) => {
         if (!value) return true;
         const cellValue = row.getValue(id);
@@ -116,7 +97,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Nombre
               {column.getIsSorted() === "asc" ? (
@@ -137,14 +118,9 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
           </div>
         );
       },
-      cell: ({ row }) => {
-        const name = row.getValue('name') as string;
-        return (
-          <div>
-            {formatCellValue(name, 'Sin nombre')}
-          </div>
-        );
-      },
+      cell: ({ row }) => (
+        <div>{formatCellValue(row.getValue('name'), 'Sin nombre')}</div>
+      ),
       filterFn: (row, id, value) => {
         if (!value) return true;
         const cellValue = row.getValue(id);
@@ -161,7 +137,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Email
               {column.getIsSorted() === "asc" ? (
@@ -182,14 +158,11 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
           </div>
         );
       },
-      cell: ({ row }) => {
-        const email = row.getValue('email') as string;
-        return (
-          <div className="font-mono text-sm">
-            {formatCellValue(email, 'Sin email')}
-          </div>
-        );
-      },
+      cell: ({ row }) => (
+        <div className="font-mono text-sm">
+          {formatCellValue(row.getValue('email'), 'Sin email')}
+        </div>
+      ),
       filterFn: (row, id, value) => {
         if (!value) return true;
         const cellValue = row.getValue(id);
@@ -206,7 +179,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Rol
               {column.getIsSorted() === "asc" ? (
@@ -249,7 +222,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
         <Button
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-gray-100"
+          className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-muted"
         >
           Estado
           {column.getIsSorted() === "asc" ? (
@@ -264,12 +237,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
       cell: ({ row }) => {
         const isActive = row.original.isActive;
         return (
-          <StatusBadge
-            variant="secondary"
-            className={`font-semibold ${isActive ? 'bg-green-200 text-green-800 hover:bg-green-300' : 'bg-red-200 text-red-800 hover:bg-red-300'}`}
-          >
-            {isActive ? 'Activo' : 'Inactivo'}
-          </StatusBadge>
+          <ActivoBadge activo={isActive} />
         );
       },
     },
@@ -278,7 +246,6 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
       header: 'Acciones',
       cell: ({ row }) => {
         const usuario = row.original;
-        
         return (
           <div className="flex items-center gap-2">
             <TooltipProvider>
@@ -287,10 +254,10 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => onEdit(usuario.id)}
-                    className="hover:bg-blue-50"
+                    onClick={() => onEdit(usuario)}
+                    className="hover:bg-primary/10"
                   >
-                    <Edit2 className="h-4 w-4 text-blue-600" />
+                    <Edit2 className="h-4 w-4 text-primary" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -305,13 +272,13 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => onToggleStatus(usuario.id, !usuario.isActive)}
-                    className={usuario.isActive ? "hover:bg-red-50" : "hover:bg-green-50"}
+                    onClick={() => onToggleStatus(usuario, !usuario.isActive)}
+                    className={usuario.isActive ? "hover:bg-destructive/10" : "hover:bg-primary/10"}
                   >
                     {usuario.isActive ? (
-                      <X className="h-4 w-4 text-red-500" />
+                      <X className="h-4 w-4 text-destructive" />
                     ) : (
-                      <RefreshCw className="h-4 w-4 text-green-500" />
+                      <RefreshCw className="h-4 w-4 text-primary" />
                     )}
                   </Button>
                 </TooltipTrigger>
@@ -326,10 +293,8 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
     },
   ], [onEdit, onToggleStatus]);
 
-  const tableData = useMemo(() => usuarios, [usuarios]);
-
   const table = useReactTable({
-    data: tableData,
+    data: usuarios,
     columns,
     state: {
       sorting,
@@ -358,7 +323,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>Cargando usuarios...</span>
         </div>
@@ -385,9 +350,9 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="text-gray-500 text-center">
-          <div className="bg-gray-50 rounded-full p-4 w-fit mx-auto mb-4">
-            <Users className="h-12 w-12 text-gray-400" />
+        <div className="text-muted-foreground text-center">
+          <div className="bg-muted rounded-full p-4 w-fit mx-auto mb-4">
+            <Users className="h-12 w-12 text-muted-foreground" />
           </div>
           <p className="font-semibold text-lg">No hay usuarios registrados</p>
           <p className="text-sm">Comienza agregando un nuevo usuario</p>
@@ -398,13 +363,13 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto border border-border rounded-lg">
         <table className="w-full min-w-[800px]">
-          <thead className="bg-[#f1f5f9]">
+          <thead className="bg-muted">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="hover:bg-gray-100">
+              <tr key={headerGroup.id} className="hover:bg-muted">
                 {headerGroup.headers.map((header) => (
-                  <th key={header.id} className="p-2 font-semibold text-gray-700 border-b border-[#e2e8f0] min-w-[120px]">
+                  <th key={header.id} className="p-2 font-semibold text-foreground border-b border-border min-w-[120px]">
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -426,7 +391,7 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.2 }}
-                    className="border-b border-gray-200 last:border-b-0 hover:bg-gray-50"
+                    className="border-b border-border last:border-b-0 hover:bg-muted"
                   >
                     {row.getVisibleCells().map((cell) => (
                       <td key={cell.id} className="p-3 max-w-[200px]">
@@ -446,12 +411,12 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
                 >
                   <td colSpan={columns.length} className="h-48 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                      <div className="bg-gray-50 rounded-full p-4">
-                        <UserX className="h-12 w-12 text-gray-400" />
+                      <div className="bg-muted rounded-full p-4">
+                        <UserX className="h-12 w-12 text-muted-foreground" />
                       </div>
                       <div className="space-y-2">
-                        <h3 className="text-lg font-semibold text-gray-700">No se encontraron usuarios</h3>
-                        <p className="text-sm text-gray-500 max-w-md">
+                        <h3 className="text-lg font-semibold text-foreground">No se encontraron usuarios</h3>
+                        <p className="text-sm text-muted-foreground max-w-md">
                           No hay usuarios que coincidan con los criterios de búsqueda actuales.
                           Intenta ajustar los filtros o crear un nuevo usuario.
                         </p>
@@ -536,4 +501,4 @@ export const UsuarioTable: React.FC<UsuarioTableProps> = ({
       </div>
     </div>
   );
-}; 
+}

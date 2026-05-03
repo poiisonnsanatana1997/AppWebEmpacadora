@@ -1,5 +1,4 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import { motion } from 'motion/react';
 import {
   Select,
   SelectContent,
@@ -20,32 +19,26 @@ interface FilterSelectProps {
   placeholder: string;
 }
 
-export const FilterSelect: React.FC<FilterSelectProps> = ({ 
-  value, 
-  onChange, 
-  options, 
-  placeholder 
-}) => (
-  <motion.div
-    initial={{ opacity: 0, y: -10 }}
-    animate={{ opacity: 1, y: 0 }}
-    exit={{ opacity: 0, y: -10 }}
-    transition={{ duration: 0.2 }}
-  >
-    <Select
-      value={value}
-      onValueChange={onChange}
+export function FilterSelect({ value, onChange, options, placeholder }: FilterSelectProps) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: -10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: -10 }}
+      transition={{ duration: 0.2 }}
     >
-      <SelectTrigger className="h-8 w-full transition-all duration-200 focus:ring-2 focus:ring-primary">
-        <SelectValue placeholder={placeholder} />
-      </SelectTrigger>
-      <SelectContent>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  </motion.div>
-); 
+      <Select value={value} onValueChange={onChange}>
+        <SelectTrigger className="h-8 w-full transition-all duration-200 focus:ring-2 focus:ring-primary">
+          <SelectValue placeholder={placeholder} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </motion.div>
+  );
+}

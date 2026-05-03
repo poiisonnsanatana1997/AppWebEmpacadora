@@ -41,39 +41,64 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ── Design Tokens — AgroSmart / Empacadora ─────────────────────────────────
+   Brand: verde agrícola oscuro (#0f2419) + acento verde cosecha (#16a34a)
+   Surface: blancos rotos cálidos, sin grises fríos
+   Depth: borders-only, sin sombras dramáticas
+   ──────────────────────────────────────────────────────────────────────────── */
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
+  --radius: 0.5rem;
+
+  /* Surfaces — warm off-white scale */
+  --background:            oklch(0.97  0.003 75);   /* #f5f4f2 — página */
+  --foreground:            oklch(0.14  0.008 60);   /* #1c1917 — texto principal */
+
+  --card:                  oklch(0.99  0.002 75);   /* #fafaf9 — tarjetas */
+  --card-foreground:       oklch(0.14  0.008 60);
+
+  --popover:               oklch(0.995 0     0 );   /* blanco puro — dropdowns */
+  --popover-foreground:    oklch(0.14  0.008 60);
+
+  /* Primary — verde cosecha */
+  --primary:               oklch(0.55  0.14  145);  /* #16a34a */
+  --primary-foreground:    oklch(0.985 0     0  );  /* blanco */
+
+  /* Secondary — superficie neutra */
+  --secondary:             oklch(0.955 0.003 75);   /* #f0f0ef */
+  --secondary-foreground:  oklch(0.14  0.008 60);
+
+  /* Muted */
+  --muted:                 oklch(0.955 0.003 75);
+  --muted-foreground:      oklch(0.46  0.008 60);   /* #57534e */
+
+  /* Accent — tinte verde muy suave para hover */
+  --accent:                oklch(0.945 0.012 145);
+  --accent-foreground:     oklch(0.25  0.07  145);
+
+  /* Semánticos */
+  --destructive:           oklch(0.577 0.245 27.325);
+
+  /* Borders / inputs */
+  --border:                oklch(0.925 0.003 75);
+  --input:                 oklch(0.955 0.003 75);
+  --ring:                  oklch(0.55  0.14  145);  /* focus = verde */
+
+  /* Charts — verde como primario, resto complementarios */
+  --chart-1:               oklch(0.55  0.14  145);
+  --chart-2:               oklch(0.60  0.12  185);
+  --chart-3:               oklch(0.40  0.07  227);
+  --chart-4:               oklch(0.75  0.16   80);
+  --chart-5:               oklch(0.65  0.20   30);
+
+  /* Sidebar — verde oscuro, continuidad con login */
+  --sidebar:               oklch(0.165 0.05  145);  /* #0f2419 */
+  --sidebar-foreground:    oklch(0.87  0.07  145);  /* verde claro */
+  --sidebar-primary:       oklch(0.55  0.14  145);  /* acento verde */
   --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --sidebar-accent:        oklch(0.245 0.06  145);  /* hover/active bg */
+  --sidebar-accent-foreground: oklch(0.90  0.07 145);
+  --sidebar-border:        oklch(0.23  0.05  145);
+  --sidebar-ring:          oklch(0.55  0.14  145);
 }
 
 .dark {

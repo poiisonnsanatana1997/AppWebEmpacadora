@@ -1,7 +1,7 @@
 // Importaciones
 // ============================================
 // React y enrutamiento
-import React from 'react';
+import React, { useCallback } from 'react';
 
 // Importaciones relacionadas con la tabla
 import {
@@ -16,7 +16,7 @@ import {
 
 // Componentes de UI
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { EstadoPedidoBadge } from '@/components/ui/status-badges';
 import {
   Tooltip,
   TooltipContent,
@@ -71,12 +71,30 @@ const TableSkeleton = () => {
       animate={{ opacity: 1 }}
       className="flex items-center justify-center py-8"
     >
-      <div className="flex items-center gap-2 text-gray-600">
+      <div className="flex items-center gap-2 text-muted-foreground">
         <Loader2 className="h-5 w-5 animate-spin" />
         <span>Cargando pedidos...</span>
       </div>
     </motion.div>
   );
+};
+
+const formatDate = (date: Date | string) => {
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return format(dateObj, 'dd/MM/yyyy HH:mm');
+  } catch {
+    return 'Fecha inválida';
+  }
+};
+
+const formatDateOnly = (date: Date | string) => {
+  try {
+    const dateObj = typeof date === 'string' ? new Date(date) : date;
+    return format(dateObj, 'dd/MM/yyyy');
+  } catch {
+    return 'Fecha inválida';
+  }
 };
 
 // Componente Principal: PedidosClienteTable
@@ -102,80 +120,10 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
   const [pedidoAEntregar, setPedidoAEntregar] = React.useState<number | null>(null);
   const [isUpdatingStatus, setIsUpdatingStatus] = React.useState(false);
 
-  // Función para obtener el color del badge según el estatus
-  const getStatusBadge = (estatus: string) => {
-    const baseClasses = "font-semibold transition-all duration-200 hover:scale-105 cursor-default";
-
-    switch (estatus) {
-      case 'Pendiente':
-        return (
-          <Badge variant="secondary" className={`${baseClasses} bg-yellow-100 text-yellow-800 hover:bg-yellow-200`}>
-            Pendiente
-          </Badge>
-        );
-      case 'Surtiendo':
-        return (
-          <Badge variant="secondary" className={`${baseClasses} bg-blue-100 text-blue-800 hover:bg-blue-200`}>
-            Surtiendo
-          </Badge>
-        );
-      case 'Surtido':
-        return (
-          <Badge variant="secondary" className={`${baseClasses} bg-green-100 text-green-800 hover:bg-green-200`}>
-            Surtido
-          </Badge>
-        );
-      case 'Embarcado':
-        return (
-          <Badge variant="secondary" className={`${baseClasses} bg-purple-100 text-purple-800 hover:bg-purple-200`}>
-            Embarcado
-          </Badge>
-        );
-      case 'Entregado':
-        return (
-          <Badge variant="secondary" className={`${baseClasses} bg-emerald-100 text-emerald-800 hover:bg-emerald-200`}>
-            Entregado
-          </Badge>
-        );
-      case 'Cancelado':
-        return (
-          <Badge variant="secondary" className={`${baseClasses} bg-red-100 text-red-800 hover:bg-red-200`}>
-            Cancelado
-          </Badge>
-        );
-      default:
-        return (
-          <Badge variant="secondary" className={baseClasses}>
-            {estatus}
-          </Badge>
-        );
-    }
-  };
-
-  // Función para formatear fechas
-  const formatDate = (date: Date | string) => {
-    try {
-      const dateObj = typeof date === 'string' ? new Date(date) : date;
-      return format(dateObj, 'dd/MM/yyyy HH:mm');
-    } catch {
-      return 'Fecha inválida';
-    }
-  };
-
-  // Función para formatear solo la fecha sin hora
-  const formatDateOnly = (date: Date | string) => {
-    try {
-      const dateObj = typeof date === 'string' ? new Date(date) : date;
-      return format(dateObj, 'dd/MM/yyyy');
-    } catch {
-      return 'Fecha inválida';
-    }
-  };
-
-  // Manejadores para cancelar
-  const handleCancelar = (id: number) => {
-    setPedidoACancelar(id);
-  };
+  // Manejadores estabilizados con useCallback
+  const handleCancelar = useCallback((id: number) => setPedidoACancelar(id), []);
+  const handleCambiarAEmbarcado = useCallback((id: number) => setPedidoAEmbarcar(id), []);
+  const handleCambiarAEntregado = useCallback((id: number) => setPedidoAEntregar(id), []);
 
   const handleConfirmarCancelacion = async () => {
     if (pedidoACancelar) {
@@ -189,14 +137,6 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
         setIsUpdatingStatus(false);
       }
     }
-  };
-
-  const handleCambiarAEmbarcado = (id: number) => {
-    setPedidoAEmbarcar(id);
-  };
-
-  const handleCambiarAEntregado = (id: number) => {
-    setPedidoAEntregar(id);
   };
 
   const handleConfirmarEmbarcado = async () => {
@@ -238,7 +178,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               ID
               {column.getIsSorted() === "asc" ? (
@@ -275,7 +215,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Cliente
               {column.getIsSorted() === "asc" ? (
@@ -299,7 +239,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
           <span>{row.original.cliente ? row.original.cliente : (
-            <span className="text-gray-500 italic">Cliente no asignado</span>
+            <span className="text-muted-foreground italic">Cliente no asignado</span>
           )}</span>
         </div>
       ),
@@ -314,7 +254,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Sucursal
               {column.getIsSorted() === "asc" ? (
@@ -338,7 +278,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
       cell: ({ row }) => (
         <div className="flex items-center gap-2">
           <span>{row.original.sucursal ? row.original.sucursal : (
-            <span className="text-gray-500 italic">Sucursal no asignada</span>
+            <span className="text-muted-foreground italic">Sucursal no asignada</span>
           )}</span>
         </div>
       ),
@@ -354,7 +294,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Estatus
               {column.getIsSorted() === "asc" ? (
@@ -384,7 +324,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
           </div>
         );
       },
-      cell: ({ row }) => getStatusBadge(row.original.estatus),
+      cell: ({ row }) => <EstadoPedidoBadge estado={row.original.estatus} />,
       filterFn: (row, id, value) => {
         if (value === "all") return true;
         return row.getValue(id) === value;
@@ -398,7 +338,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               % Surtido
               {column.getIsSorted() === "asc" ? (
@@ -433,7 +373,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Tooltip>
               <TooltipTrigger asChild>
                 <div className="flex items-center gap-2 w-full cursor-help">
-                  <div className="flex-1 bg-gray-200 rounded-full h-2.5 overflow-hidden">
+                  <div className="flex-1 bg-muted rounded-full h-2.5 overflow-hidden">
                     <div
                       className={`h-2.5 rounded-full transition-all duration-500 ${info.color}`}
                       style={{ width: `${Math.min(porcentajeNumerico, 100)}%` }}
@@ -473,7 +413,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Fecha Registro
               {column.getIsSorted() === "asc" ? (
@@ -490,7 +430,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
       cell: ({ row }) => (
         <div className="flex flex-col">
           <span className="font-medium">{formatDateOnly(row.original.fechaRegistro)}</span>
-          <span className="text-xs text-gray-500">{format(new Date(row.original.fechaRegistro), 'HH:mm')}</span>
+          <span className="text-xs text-muted-foreground">{format(new Date(row.original.fechaRegistro), 'HH:mm')}</span>
         </div>
       ),
     },
@@ -502,7 +442,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Fecha Embarque
               {column.getIsSorted() === "asc" ? (
@@ -521,10 +461,10 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
         return fecha ? (
           <div className="flex flex-col">
             <span className="font-medium">{formatDateOnly(fecha)}</span>
-            <span className="text-xs text-gray-500">{format(new Date(fecha), 'HH:mm')}</span>
+            <span className="text-xs text-muted-foreground">{format(new Date(fecha), 'HH:mm')}</span>
           </div>
         ) : (
-          <span className="text-gray-500 italic text-sm">Sin asignar</span>
+          <span className="text-muted-foreground italic text-sm">Sin asignar</span>
         );
       },
     },
@@ -538,9 +478,9 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             variant="ghost"
             size="sm"
             onClick={() => onView(row.original)}
-            className="h-9 px-3 hover:bg-blue-50 flex items-center gap-2"
+            className="h-9 px-3 hover:bg-primary/10 flex items-center gap-2"
           >
-            <Eye className="h-4 w-4 text-blue-600" />
+            <Eye className="h-4 w-4 text-primary" />
             <span className="hidden lg:inline">Ver</span>
           </Button>
 
@@ -580,7 +520,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => handleCambiarAEntregado(row.original.id)}
-                    className="text-emerald-600 focus:bg-emerald-50 focus:text-emerald-700"
+                    className="text-primary focus:bg-primary/10 focus:text-primary"
                   >
                     <CheckSquare className="mr-2 h-4 w-4" />
                     Marcar como Entregado
@@ -593,7 +533,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     onClick={() => handleCancelar(row.original.id)}
-                    className="text-orange-600 focus:bg-orange-50 focus:text-orange-700"
+                    className="text-destructive focus:bg-destructive/10 focus:text-destructive"
                   >
                     <Ban className="mr-2 h-4 w-4" />
                     Cancelar pedido
@@ -606,7 +546,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
         </div>
       ),
     },
-     ], [onView]);
+  ], [onView, onEstatusUpdate, handleCancelar, handleCambiarAEmbarcado, handleCambiarAEntregado]);
 
   // Configuración de la tabla
   const table = useReactTable({
@@ -640,9 +580,9 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="text-gray-500 text-center">
-          <div className="bg-gray-50 rounded-full p-4 w-fit mx-auto mb-4">
-            <Package2 className="h-12 w-12 text-gray-400" />
+        <div className="text-muted-foreground text-center">
+          <div className="bg-muted rounded-full p-4 w-fit mx-auto mb-4">
+            <Package2 className="h-12 w-12 text-muted-foreground" />
           </div>
           <p className="font-semibold text-lg">No hay pedidos registrados</p>
           <p className="text-sm">Comienza agregando un nuevo pedido</p>
@@ -653,16 +593,16 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto border border-border rounded-lg">
         <table className="w-full min-w-[800px]">
-          <thead className="bg-[#f1f5f9]">
+          <thead className="bg-muted">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="hover:bg-gray-100">
+              <tr key={headerGroup.id} className="hover:bg-muted">
                 {headerGroup.headers.map((header) => (
                   <th
                     key={header.id}
                     className={clsx(
-                      "p-3 font-semibold text-gray-700 border-b border-[#e2e8f0]",
+                      "p-3 font-semibold text-foreground border-b border-border",
                       header.column.id === 'porcentajeSurtido' ? 'min-w-[180px]' : 'min-w-[120px]'
                     )}
                   >
@@ -687,7 +627,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.15 }}
-                    className="border-b border-gray-200 last:border-b-0 hover:bg-gray-50 transition-colors"
+                    className="border-b border-border last:border-b-0 hover:bg-muted transition-colors"
                   >
                     {row.getVisibleCells().map((cell) => (
                       <td key={cell.id} className="p-3 max-w-[200px]">
@@ -707,12 +647,12 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
                 >
                   <td colSpan={columns.length} className="h-48 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                      <div className="bg-gray-50 rounded-full p-4">
-                        <Package2 className="h-12 w-12 text-gray-400" />
+                      <div className="bg-muted rounded-full p-4">
+                        <Package2 className="h-12 w-12 text-muted-foreground" />
                       </div>
                       <div className="space-y-2">
-                        <h3 className="text-lg font-semibold text-gray-700">No se encontraron pedidos</h3>
-                        <p className="text-sm text-gray-500 max-w-md">
+                        <h3 className="text-lg font-semibold text-foreground">No se encontraron pedidos</h3>
+                        <p className="text-sm text-muted-foreground max-w-md">
                           No hay pedidos que coincidan con los criterios de búsqueda actuales. 
                           Intenta ajustar los filtros o crear un nuevo pedido.
                         </p>
@@ -810,7 +750,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <AlertDialogCancel disabled={isUpdatingStatus}>No cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmarCancelacion}
-              className="bg-orange-600 hover:bg-orange-700"
+              className="bg-destructive hover:bg-destructive/90"
               disabled={isUpdatingStatus}
             >
               {isUpdatingStatus ? (
@@ -870,7 +810,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
             <AlertDialogCancel disabled={isUpdatingStatus}>Cancelar</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleConfirmarEntregado}
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="bg-primary hover:bg-primary/90"
               disabled={isUpdatingStatus}
             >
               {isUpdatingStatus ? (

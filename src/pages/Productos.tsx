@@ -36,11 +36,6 @@ export default function Productos() {
     cargarProductos();
   }, [cargarProductos]);
 
-  // Manejadores para abrir y cerrar modales
-  const handleOpenModalNuevoProducto = useCallback(() => {
-    handleOpenModal();
-  }, [handleOpenModal]);
-
   const handleOpenModalEditar = useCallback((id: number) => {
     const producto = productos.find((p: { id: number }) => p.id === id);
     if (producto) {
@@ -79,10 +74,10 @@ export default function Productos() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}
-          className="bg-white border-radius-1rem box-shadow-0-4px-6px-1px-rgba-0-0-0-0-1-0-2px-4px-1px-rgba-0-0-0-0-06 border-1px-solid-E2E8F0 overflow-hidden w-full rounded-2xl shadow-lg border border-gray-200"
+          className="bg-white border-radius-1rem box-shadow-0-4px-6px-1px-rgba-0-0-0-0-1-0-2px-4px-1px-rgba-0-0-0-0-06 border-1px-solid-E2E8F0 overflow-hidden w-full rounded-2xl shadow-lg border border-border"
         >
-          <TableHeader 
-            onNewProductClick={handleOpenModalNuevoProducto}
+          <TableHeader
+            onNewProductClick={handleOpenModal}
           />
 
           <motion.div

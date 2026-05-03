@@ -47,9 +47,9 @@ export const SituacionFiscalUploader: React.FC<SituacionFiscalUploaderProps> = (
       return (
         <div className="flex items-center gap-2 mt-2">
           <img src={url} alt={file.name} className="w-10 h-10 object-cover rounded border" />
-          <span className="text-xs text-gray-700">{file.name}</span>
-          <button type="button" onClick={handleRemove} className="ml-2 p-1 rounded hover:bg-gray-200">
-            <X className="w-4 h-4 text-gray-500" />
+          <span className="text-xs text-foreground">{file.name}</span>
+          <button type="button" onClick={handleRemove} className="ml-2 p-1 rounded hover:bg-muted">
+            <X className="w-4 h-4 text-muted-foreground" />
           </button>
         </div>
       );
@@ -64,11 +64,11 @@ export const SituacionFiscalUploader: React.FC<SituacionFiscalUploaderProps> = (
         ) : isDoc ? (
           <FileText className="w-8 h-8 text-blue-500" />
         ) : (
-          <FileText className="w-8 h-8 text-gray-400" />
+          <FileText className="w-8 h-8 text-muted-foreground" />
         )}
-        <span className="text-xs text-gray-700">{file.name}</span>
-        <button type="button" onClick={handleRemove} className="ml-2 p-1 rounded hover:bg-gray-200">
-          <X className="w-4 h-4 text-gray-500" />
+        <span className="text-xs text-foreground">{file.name}</span>
+        <button type="button" onClick={handleRemove} className="ml-2 p-1 rounded hover:bg-muted">
+          <X className="w-4 h-4 text-muted-foreground" />
         </button>
       </div>
     );
@@ -76,7 +76,7 @@ export const SituacionFiscalUploader: React.FC<SituacionFiscalUploaderProps> = (
 
   return (
     <div
-      className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-md transition-colors cursor-pointer w-full py-4 ${dragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300 bg-white hover:bg-gray-50'}`}
+      className={`relative flex flex-col items-center justify-center border-2 border-dashed rounded-md transition-colors cursor-pointer w-full py-4 ${dragActive ? 'border-primary bg-blue-50' : 'border-border bg-white hover:bg-muted'}`}
       onClick={() => inputRef.current?.click()}
       onDrop={handleDrop}
       onDragOver={handleDragOver}
@@ -96,13 +96,13 @@ export const SituacionFiscalUploader: React.FC<SituacionFiscalUploaderProps> = (
         {file ? (
           <>
             {renderPreview()}
-            <span className="text-xs text-gray-500">Arrastra otro archivo para reemplazar</span>
+            <span className="text-xs text-muted-foreground">Arrastra otro archivo para reemplazar</span>
           </>
         ) : (
           <>
-            <Upload className="h-6 w-6 text-gray-400" />
-            <span className="text-sm text-gray-600">Arrastra o haz clic para seleccionar archivo</span>
-            <span className="text-xs text-gray-400">PDF, DOC, JPG, PNG</span>
+            <Upload className="h-6 w-6 text-muted-foreground" />
+            <span className="text-sm text-muted-foreground">Arrastra o haz clic para seleccionar archivo</span>
+            <span className="text-xs text-muted-foreground">PDF, DOC, JPG, PNG</span>
           </>
         )}
       </div>

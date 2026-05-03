@@ -369,7 +369,7 @@ export const ActualizarClienteModal: React.FC<ActualizarClienteModalProps> = ({
                 }
               }}
             />
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Solo archivos PDF. Máximo 5MB. Deje vacío para mantener el archivo actual.
             </p>
           </div>

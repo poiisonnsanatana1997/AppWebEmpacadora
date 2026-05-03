@@ -173,7 +173,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                 <DialogTitle className="text-2xl font-bold text-white">
                   Gestionar Tarimas Parciales
                 </DialogTitle>
-                <p className="text-slate-300 mt-1">Selecciona una tarima para gestionar su contenido</p>
+                <p className="text-white/70 mt-1">Selecciona una tarima para gestionar su contenido</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -196,22 +196,22 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
         <div className="overflow-y-auto max-h-[calc(90vh-120px)]">
                      {/* Barra de búsqueda compacta */}
            {view === 'list' && (
-             <div className="px-8 py-4 bg-gradient-to-r from-slate-50 to-gray-50 border-b border-gray-200">
+             <div className="px-8 py-4 bg-gradient-to-r from-slate-50 to-gray-50 border-b border-border">
                <div className="flex items-center gap-4">
                  <div className="relative flex-1 max-w-md">
-                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 h-4 w-4" />
+                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground h-4 w-4" />
                    <Input
                      placeholder="Buscar por código, lote, cliente..."
                      value={searchTerm}
                      onChange={(e) => setSearchTerm(e.target.value)}
-                     className="pl-10 h-10 rounded-lg border-gray-200 focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                     className="pl-10 h-10 rounded-lg border-border focus:ring-2 focus:ring-blue-500 focus:border-primary"
                      aria-label="Buscar tarima parcial"
                    />
                  </div>
                  <div className="flex items-center gap-2">
-                   <Filter className="h-4 w-4 text-gray-500" />
+                   <Filter className="h-4 w-4 text-muted-foreground" />
                    <Select value={filterTipo} onValueChange={setFilterTipo}>
-                     <SelectTrigger className="w-40 h-10 rounded-lg border-gray-200">
+                     <SelectTrigger className="w-40 h-10 rounded-lg border-border">
                        <SelectValue />
                      </SelectTrigger>
                      <SelectContent>
@@ -224,7 +224,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                    </Select>
                  </div>
                  <div className="flex items-center gap-2 px-3 py-1 bg-blue-50 rounded-lg border border-blue-200">
-                   <Package className="h-4 w-4 text-blue-600" />
+                   <Package className="h-4 w-4 text-primary" />
                    <span className="text-sm font-medium text-blue-700">
                      {tarimasFiltradas.length} tarimas
                    </span>
@@ -241,12 +241,12 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                 {loading ? (
                   <div className="flex flex-col items-center justify-center py-16">
                     <Loader2 className="h-12 w-12 animate-spin text-blue-500 mb-4" />
-                    <span className="text-gray-500 font-medium">Cargando tarimas parciales...</span>
+                    <span className="text-muted-foreground font-medium">Cargando tarimas parciales...</span>
                   </div>
                 ) : tarimasFiltradas.length === 0 ? (
                   <div className="flex flex-col items-center justify-center py-16">
-                    <Package className="h-16 w-16 text-gray-300 mb-4" />
-                    <span className="text-gray-400 font-medium">No se encontraron tarimas parciales</span>
+                    <Package className="h-16 w-16 text-muted-foreground/40 mb-4" />
+                    <span className="text-muted-foreground font-medium">No se encontraron tarimas parciales</span>
                   </div>
                 ) : (
                                      <div className="space-y-3">
@@ -255,7 +255,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                        return (
                          <div
                            key={tarima.id}
-                           className="bg-white rounded-xl border border-gray-200 p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200 cursor-pointer group"
+                           className="bg-white rounded-xl border border-border p-4 hover:shadow-md hover:border-blue-300 transition-all duration-200 cursor-pointer group"
                            onClick={() => {
                              if (tarimaCompleta) {
                                handleSelectTarima(tarimaCompleta);
@@ -268,50 +268,50 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                                  <Badge className={`${getTipoColor(tarima.tipo)} text-xs px-2 py-1 font-bold shadow-sm`}>
                                    {tarima.tipo}
                                  </Badge>
-                                 <div className="text-lg font-bold text-gray-900">
+                                 <div className="text-lg font-bold text-foreground">
                                    {tarimaCompleta ? calcularCantidadTotal(tarimaCompleta) : tarima.cantidad}
                                  </div>
                                </div>
                                
                                <div className="flex items-center gap-6 flex-1 min-w-0">
                                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                                   <Package className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                                   <span className="font-medium text-gray-900 truncate" title={tarima.codigo}>
+                                   <Package className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                   <span className="font-medium text-foreground truncate" title={tarima.codigo}>
                                      {tarima.codigo}
                                    </span>
                                  </div>
                                  
                                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                                   <Building2 className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                                   <span className="text-gray-700 truncate" title={tarima.cliente}>
+                                   <Building2 className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                   <span className="text-foreground truncate" title={tarima.cliente}>
                                      {tarima.cliente}
                                    </span>
                                  </div>
                                  
                                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                                   <MapPin className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                                   <span className="text-gray-700 truncate" title={tarima.sucursal}>
+                                   <MapPin className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                   <span className="text-foreground truncate" title={tarima.sucursal}>
                                      {tarima.sucursal}
                                    </span>
                                  </div>
                                  
                                  <div className="flex items-center gap-2 min-w-0 flex-1">
-                                   <Package className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                                   <span className="text-gray-700 truncate" title={tarima.lote}>
+                                   <Package className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                   <span className="text-foreground truncate" title={tarima.lote}>
                                      {tarima.lote}
                                    </span>
                                  </div>
                                  
                                  <div className="flex items-center gap-2">
-                                   <Scale className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                                   <span className="font-semibold text-gray-900 whitespace-nowrap">
+                                   <Scale className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                   <span className="font-semibold text-foreground whitespace-nowrap">
                                      {formatWeight(tarimaCompleta ? calcularPesoTotal(tarimaCompleta) : tarima.peso)}
                                    </span>
                                  </div>
                                  
                                  <div className="flex items-center gap-2">
-                                   <Calendar className="h-4 w-4 text-gray-500 flex-shrink-0" />
-                                   <span className="text-gray-700 whitespace-nowrap">{formatDate(tarima.fechaRegistro)}</span>
+                                   <Calendar className="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                   <span className="text-foreground whitespace-nowrap">{formatDate(tarima.fechaRegistro)}</span>
                                  </div>
                                </div>
                              </div>
@@ -324,7 +324,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                                  <Plus className="h-4 w-4 mr-1" />
                                  Gestionar
                                </Button>
-                               <ChevronRight className="h-4 w-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
+                               <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-blue-500 transition-colors" />
                              </div>
                            </div>
                          </div>
@@ -341,7 +341,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                  <Button
                    variant="ghost"
                    onClick={handleBackToList}
-                   className="mb-4 text-gray-600 hover:text-gray-800 hover:bg-gray-100 px-3 py-2 rounded-lg transition-all duration-200 flex items-center gap-2 text-sm"
+                   className="mb-4 text-muted-foreground hover:text-foreground hover:bg-muted px-3 py-2 rounded-lg transition-all duration-200 flex items-center gap-2 text-sm"
                  >
                    ← Volver a la lista
                  </Button>
@@ -353,8 +353,8 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                        <Package className="h-5 w-5 text-white" />
                      </div>
                      <div>
-                       <h2 className="text-xl font-bold text-gray-900">{tarimaSeleccionada.codigo}</h2>
-                       <p className="text-sm text-gray-600">Detalles de la tarima parcial</p>
+                       <h2 className="text-xl font-bold text-foreground">{tarimaSeleccionada.codigo}</h2>
+                       <p className="text-sm text-muted-foreground">Detalles de la tarima parcial</p>
                      </div>
                    </div>
                    
@@ -366,7 +366,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                          </div>
                          <span className="text-xs font-medium text-blue-700">Lote</span>
                        </div>
-                       <div className="font-semibold text-sm text-gray-900">{tarimaSeleccionada.tarimasClasificaciones[0]?.lote || '-'}</div>
+                       <div className="font-semibold text-sm text-foreground">{tarimaSeleccionada.tarimasClasificaciones[0]?.lote || '-'}</div>
                      </div>
                      
                      <div className="bg-white rounded-lg p-3 border border-emerald-100 shadow-sm">
@@ -376,7 +376,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                          </Badge>
                          <span className="text-xs font-medium text-emerald-700">Tipo</span>
                        </div>
-                       <div className="font-semibold text-sm text-gray-900">{tarimaSeleccionada.tarimasClasificaciones[0]?.tipo}</div>
+                       <div className="font-semibold text-sm text-foreground">{tarimaSeleccionada.tarimasClasificaciones[0]?.tipo}</div>
                      </div>
                      
                      <div className="bg-white rounded-lg p-3 border border-purple-100 shadow-sm">
@@ -386,7 +386,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                          </div>
                          <span className="text-xs font-medium text-purple-700">Cliente</span>
                        </div>
-                       <div className="font-semibold text-sm text-gray-900 truncate" title={tarimaSeleccionada.pedidoTarimas[0]?.nombreCliente || '-'}>
+                       <div className="font-semibold text-sm text-foreground truncate" title={tarimaSeleccionada.pedidoTarimas[0]?.nombreCliente || '-'}>
                          {tarimaSeleccionada.pedidoTarimas[0]?.nombreCliente || '-'}
                        </div>
                      </div>
@@ -398,7 +398,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                          </div>
                          <span className="text-xs font-medium text-orange-700">Sucursal</span>
                        </div>
-                       <div className="font-semibold text-sm text-gray-900 truncate" title={tarimaSeleccionada.pedidoTarimas[0]?.nombreSucursal || '-'}>
+                       <div className="font-semibold text-sm text-foreground truncate" title={tarimaSeleccionada.pedidoTarimas[0]?.nombreSucursal || '-'}>
                          {tarimaSeleccionada.pedidoTarimas[0]?.nombreSucursal || '-'}
                        </div>
                      </div>
@@ -410,7 +410,7 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                    loadingDisponibilidad ? (
                      <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-lg p-4">
                        <div className="flex items-center gap-2">
-                         <Loader2 className="h-4 w-4 animate-spin text-blue-600" />
+                         <Loader2 className="h-4 w-4 animate-spin text-primary" />
                          <span className="text-sm text-blue-700 font-medium">Verificando disponibilidad del pedido...</span>
                        </div>
                      </div>
@@ -447,14 +447,14 @@ export const TarimasParcialesModal: React.FC<TarimasParcialesModalProps> = ({ op
                      </div>
                    )
                  ) : (
-                   <div className="bg-gradient-to-r from-gray-50 to-slate-50 border border-gray-200 rounded-lg p-4">
-                     <h4 className="font-semibold text-gray-900 mb-2 flex items-center gap-2 text-sm">
-                       <div className="p-1 bg-gray-500 rounded">
+                   <div className="bg-gradient-to-r from-gray-50 to-slate-50 border border-border rounded-lg p-4">
+                     <h4 className="font-semibold text-foreground mb-2 flex items-center gap-2 text-sm">
+                       <div className="p-1 bg-muted0 rounded">
                          <Package className="h-3 w-3 text-white" />
                        </div>
                        Tarima Sin Pedido Asociado
                      </h4>
-                     <div className="text-sm text-gray-600">
+                     <div className="text-sm text-muted-foreground">
                        Esta tarima no está asociada a ningún pedido de cliente
                      </div>
                    </div>

@@ -10,10 +10,11 @@ export const proveedorFormSchema = z.object({
       z.literal(""),
       z.null()
     ])
-    .transform(val => val ?? ""),
+    .transform(val => val ?? "")
+    .optional(),
   direccionFiscal: z.string().max(200, "Máximo 200 caracteres").nullable().transform(val => val ?? "").optional(),
   activo: z.boolean().optional(),
-  fechaRegistro: z.string().min(1, "La fecha de registro es requerida"),
+  situacionFiscal: z.any().optional(),
 });
 
-export type ProveedorFormData = z.infer<typeof proveedorFormSchema>; 
+export type ProveedorFormData = z.infer<typeof proveedorFormSchema>;

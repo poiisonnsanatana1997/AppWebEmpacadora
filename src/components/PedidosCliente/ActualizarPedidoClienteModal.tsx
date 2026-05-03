@@ -6,7 +6,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { EstadoPedidoBadge } from '@/components/ui/status-badges';
 import { Edit, User, Building, Calendar, Clock, Package } from 'lucide-react';
 import { format } from 'date-fns';
 import type { PedidoClienteResponseDTO, UpdatePedidoClienteDTO } from '@/types/PedidoCliente/pedidoCliente.types';
@@ -78,23 +78,6 @@ export const ActualizarPedidoClienteModal: React.FC<ActualizarPedidoClienteModal
 
   if (!pedido) return null;
 
-  const getStatusBadge = (estatus: string) => {
-    const statusConfig = {
-      'Pendiente': { variant: 'secondary' as const, className: 'bg-yellow-100 text-yellow-800' },
-      'En Proceso': { variant: 'secondary' as const, className: 'bg-blue-100 text-blue-800' },
-      'Completado': { variant: 'secondary' as const, className: 'bg-green-100 text-green-800' },
-      'Cancelado': { variant: 'secondary' as const, className: 'bg-red-100 text-red-800' },
-    };
-
-    const config = statusConfig[estatus as keyof typeof statusConfig] || statusConfig['Pendiente'];
-
-    return (
-      <Badge variant={config.variant} className={config.className}>
-        {estatus}
-      </Badge>
-    );
-  };
-
   const formatDate = (date: Date | string) => {
     try {
       const dateObj = typeof date === 'string' ? new Date(date) : date;
@@ -129,33 +112,33 @@ export const ActualizarPedidoClienteModal: React.FC<ActualizarPedidoClienteModal
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-500">Cliente</label>
-                  <div className="flex items-center gap-2 p-3 border rounded-md bg-gray-50">
-                    <User className="h-4 w-4 text-gray-400" />
+                  <label className="text-sm font-medium text-muted-foreground">Cliente</label>
+                  <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+                    <User className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm font-medium">{pedido?.cliente || 'No disponible'}</span>
                   </div>
                 </div>
                 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-500">Sucursal</label>
-                  <div className="flex items-center gap-2 p-3 border rounded-md bg-gray-50">
-                    <Building className="h-4 w-4 text-gray-400" />
+                  <label className="text-sm font-medium text-muted-foreground">Sucursal</label>
+                  <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+                    <Building className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm font-medium">{pedido?.sucursal || 'No disponible'}</span>
                   </div>
                 </div>
                 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-500">Fecha de Registro</label>
-                  <div className="flex items-center gap-2 p-3 border rounded-md bg-gray-50">
-                    <Clock className="h-4 w-4 text-gray-400" />
+                  <label className="text-sm font-medium text-muted-foreground">Fecha de Registro</label>
+                  <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+                    <Clock className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm">{formatDate(pedido?.fechaRegistro || '')}</span>
                   </div>
                 </div>
                 
                 <div className="space-y-2">
-                  <label className="text-sm font-medium text-gray-500">Fecha de Embarque</label>
-                  <div className="flex items-center gap-2 p-3 border rounded-md bg-gray-50">
-                    <Calendar className="h-4 w-4 text-gray-400" />
+                  <label className="text-sm font-medium text-muted-foreground">Fecha de Embarque</label>
+                  <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+                    <Calendar className="h-4 w-4 text-muted-foreground" />
                     <span className="text-sm">
                       {pedido?.fechaEmbarque ? formatDate(pedido.fechaEmbarque) : 'No definida'}
                     </span>
@@ -164,8 +147,8 @@ export const ActualizarPedidoClienteModal: React.FC<ActualizarPedidoClienteModal
               </div>
               
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Observaciones</label>
-                <div className="p-3 border rounded-md bg-gray-50">
+                <label className="text-sm font-medium text-muted-foreground">Observaciones</label>
+                <div className="p-3 border rounded-md bg-muted">
                   <p className="text-sm whitespace-pre-wrap">{pedido?.observaciones || 'Sin observaciones'}</p>
                 </div>
               </div>
@@ -185,9 +168,9 @@ export const ActualizarPedidoClienteModal: React.FC<ActualizarPedidoClienteModal
                 <CardContent className="space-y-4">
                   {/* Estatus Actual */}
                   <div className="space-y-2">
-                    <label className="text-sm font-medium text-gray-500">Estatus Actual</label>
-                    <div className="flex items-center gap-2 p-3 border rounded-md bg-gray-50">
-                      {getStatusBadge(pedido?.estatus || 'Pendiente')}
+                    <label className="text-sm font-medium text-muted-foreground">Estatus Actual</label>
+                    <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+                      <EstadoPedidoBadge estado={pedido?.estatus || 'Pendiente'} />
                     </div>
                   </div>
 

@@ -1,6 +1,5 @@
 import React, { useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import styled from 'styled-components';
 import {
   useReactTable,
   getCoreRowModel,
@@ -15,7 +14,7 @@ import {
 
 // Componentes de UI
 import { Button } from '../ui/button';
-import { Badge } from '../ui/badge';
+import { ActivoBadge } from '@/components/ui/status-badges';
 import {
   Tooltip,
   TooltipContent,
@@ -50,21 +49,11 @@ import {
 import { ClienteDTO } from '../../types/Cliente/cliente.types';
 import { format } from 'date-fns';
 
-// Styled Components
-const StatusBadge = styled(Badge)`
-  font-weight: 600;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    transform: scale(1.05);
-  }
-`;
-
 // Función auxiliar para formatear valores
 const formatCellValue = (value: any, fallbackText: string = 'No disponible') => {
   if (value === null || value === undefined || value === '') {
     return (
-      <span className="text-gray-400 italic">
+      <span className="text-muted-foreground italic">
         {fallbackText}
       </span>
     );
@@ -102,7 +91,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Nombre
               {column.getIsSorted() === "asc" ? (
@@ -147,7 +136,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Razón Social
               {column.getIsSorted() === "asc" ? (
@@ -192,7 +181,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               RFC
               {column.getIsSorted() === "asc" ? (
@@ -237,7 +226,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Tipo de Cliente
               {column.getIsSorted() === "asc" ? (
@@ -291,7 +280,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         <Button
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+          className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
         >
           Fecha de Registro
           {column.getIsSorted() === "asc" ? (
@@ -319,7 +308,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         <Button
           variant="ghost"
           onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-          className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-gray-100"
+          className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-muted"
         >
           Estado
           {column.getIsSorted() === "asc" ? (
@@ -334,12 +323,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
       cell: ({ row }) => {
         const activo = row.original.activo;
         return (
-          <StatusBadge
-            variant="secondary"
-            className={`font-semibold ${activo ? 'bg-green-200 text-green-800 hover:bg-green-300' : 'bg-red-200 text-red-800 hover:bg-red-300'}`}
-          >
-            {activo ? 'Activo' : 'Inactivo'}
-          </StatusBadge>
+          <ActivoBadge activo={activo} />
         );
       },
     },
@@ -358,9 +342,9 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
                     variant="ghost"
                     size="icon"
                     onClick={() => onView(cliente)}
-                    className="hover:bg-blue-50"
+                    className="hover:bg-primary/10"
                   >
-                    <Eye className="h-4 w-4 text-blue-600" />
+                    <Eye className="h-4 w-4 text-primary" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -432,7 +416,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>Cargando clientes...</span>
         </div>
@@ -447,9 +431,9 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="text-gray-500 text-center">
-          <div className="bg-gray-50 rounded-full p-4 w-fit mx-auto mb-4">
-            <Users className="h-12 w-12 text-gray-400" />
+        <div className="text-muted-foreground text-center">
+          <div className="bg-muted rounded-full p-4 w-fit mx-auto mb-4">
+            <Users className="h-12 w-12 text-muted-foreground" />
           </div>
           <p className="font-semibold text-lg">No hay clientes registrados</p>
           <p className="text-sm">Comienza agregando un nuevo cliente</p>
@@ -460,13 +444,13 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto border border-border rounded-lg">
         <table className="w-full min-w-[800px]">
-        <thead className="bg-[#f1f5f9]">
+        <thead className="bg-muted">
           {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id} className="hover:bg-gray-100">
+            <tr key={headerGroup.id} className="hover:bg-muted">
               {headerGroup.headers.map((header) => (
-                <th key={header.id} className="p-2 font-semibold text-gray-700 border-b border-[#e2e8f0] min-w-[120px]">
+                <th key={header.id} className="p-2 font-semibold text-foreground border-b border-border min-w-[120px]">
                   {header.isPlaceholder
                     ? null
                     : flexRender(
@@ -488,7 +472,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -20 }}
                   transition={{ duration: 0.2 }}
-                  className="border-b border-gray-200 last:border-b-0 hover:bg-gray-50"
+                  className="border-b border-border last:border-b-0 hover:bg-muted"
                 >
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="p-3 max-w-[200px]">
@@ -508,12 +492,12 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
               >
                 <td colSpan={columns.length} className="h-48 text-center">
                   <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                    <div className="bg-gray-50 rounded-full p-4">
-                      <Users className="h-12 w-12 text-gray-400" />
+                    <div className="bg-muted rounded-full p-4">
+                      <Users className="h-12 w-12 text-muted-foreground" />
                     </div>
                     <div className="space-y-2">
-                      <h3 className="text-lg font-semibold text-gray-700">No se encontraron clientes</h3>
-                      <p className="text-sm text-gray-500 max-w-md">
+                      <h3 className="text-lg font-semibold text-foreground">No se encontraron clientes</h3>
+                      <p className="text-sm text-muted-foreground max-w-md">
                         No hay clientes que coincidan con los criterios de búsqueda actuales.
                         Intenta ajustar los filtros o crear un nuevo cliente.
                       </p>

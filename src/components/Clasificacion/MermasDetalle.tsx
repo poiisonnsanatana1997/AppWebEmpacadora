@@ -24,19 +24,18 @@ interface MermasDetalleProps {
   disabled?: boolean;
 }
 
+const formatearFecha = (fecha: string) =>
+  new Date(fecha).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
 export const MermasDetalle: React.FC<MermasDetalleProps> = ({ mermas, lote, onDeleteMerma, disabled = false }) => {
   const [mermaToDelete, setMermaToDelete] = useState<MermaDetalleDTO | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const formatearFecha = (fecha: string) => {
-    return new Date(fecha).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const pesoTotal = mermas.reduce((total, merma) => total + merma.peso, 0);
 
@@ -74,7 +73,7 @@ export const MermasDetalle: React.FC<MermasDetalleProps> = ({ mermas, lote, onDe
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-500 text-center py-4">No hay mermas registradas para este lote.</p>
+          <p className="text-muted-foreground text-center py-4">No hay mermas registradas para este lote.</p>
         </CardContent>
       </Card>
     );
@@ -97,14 +96,14 @@ export const MermasDetalle: React.FC<MermasDetalleProps> = ({ mermas, lote, onDe
       <CardContent>
         <div className="space-y-3">
           {mermas.map((merma) => (
-            <div key={merma.id} className="border rounded-lg p-3 bg-gray-50">
+            <div key={merma.id} className="border rounded-lg p-4 bg-muted">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline">{merma.tipo}</Badge>
                   <span className="font-semibold text-red-600">{merma.peso.toFixed(2)} kg</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-muted-foreground">
                     {formatearFecha(merma.fechaRegistro)}
                   </span>
                   {!disabled && onDeleteMerma && (
@@ -121,9 +120,9 @@ export const MermasDetalle: React.FC<MermasDetalleProps> = ({ mermas, lote, onDe
                 </div>
               </div>
               {merma.observaciones && (
-                <p className="text-sm text-gray-700">{merma.observaciones}</p>
+                <p className="text-sm text-foreground">{merma.observaciones}</p>
               )}
-              <div className="text-xs text-gray-500 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 Registrado por: {merma.usuarioRegistro}
               </div>
             </div>

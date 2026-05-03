@@ -70,14 +70,14 @@ export const DistribucionTiposChart: React.FC<DistribucionTiposChartProps> = ({
     if (active && payload && payload.length) {
       const data = payload[0].payload;
       return (
-        <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-lg">
-          <p className="font-semibold text-gray-900 text-sm mb-2">
+        <div className="bg-white border border-border rounded-lg p-3 shadow-lg">
+          <p className="font-semibold text-foreground text-sm mb-2">
             Tipo: {data.tipo}
           </p>
-          <p className="text-gray-600 text-xs mb-1">
+          <p className="text-muted-foreground text-xs mb-1">
             Peso: {data.cantidad.toLocaleString()} kg
           </p>
-          <p className="text-gray-600 text-xs">
+          <p className="text-muted-foreground text-xs">
             Porcentaje: {data.porcentaje.toFixed(1)}%
           </p>
         </div>
@@ -100,7 +100,7 @@ export const DistribucionTiposChart: React.FC<DistribucionTiposChartProps> = ({
               className="w-3 h-3 rounded-sm"
               style={{ backgroundColor: entry.color }}
             />
-            <span className="text-gray-600">
+            <span className="text-muted-foreground">
               {entry.value}
             </span>
           </div>
@@ -117,9 +117,9 @@ export const DistribucionTiposChart: React.FC<DistribucionTiposChartProps> = ({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.3 }}
-        className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]"
+        className="bg-white rounded-xl p-6 shadow-sm border border-border min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]"
       >
-        <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+        <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
           Cargando distribución por tipos...
         </div>
       </motion.div>
@@ -131,29 +131,29 @@ export const DistribucionTiposChart: React.FC<DistribucionTiposChartProps> = ({
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5 }}
-      className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]"
+      className="bg-white rounded-xl p-6 shadow-sm border border-border min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]"
     >
       <div className="flex justify-between items-center mb-4 flex-wrap gap-4 md:flex-col md:items-stretch">
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 m-0 max-[480px]:text-base">
+          <h3 className="text-lg font-semibold text-foreground m-0 max-[480px]:text-base">
             Distribución por Tipo
           </h3>
-          <p className="text-sm text-gray-500 mt-1 max-[480px]:text-xs">
+          <p className="text-sm text-muted-foreground mt-1 max-[480px]:text-xs">
             Distribución de peso por tipo de tarima (kg)
           </p>
         </div>
         
         <div className="flex gap-3 flex-wrap md:gap-2 md:justify-center max-[480px]:gap-1">
-          <div className="bg-slate-50 px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1 max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">
+          <div className="bg-muted px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground flex items-center gap-1 max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">
             <BarChart3 className="w-3 h-3" />
             {estadisticas.totalTipos} Tipos
           </div>
-          <div className="bg-slate-50 px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1 max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">
+          <div className="bg-muted px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground flex items-center gap-1 max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">
             <Package className="w-3 h-3" />
             {estadisticas.totalTarimas.toLocaleString()} kg
           </div>
           {estadisticas.tipoMasComun && (
-            <div className="bg-slate-50 px-3 py-1.5 rounded-md text-xs font-medium text-slate-600 flex items-center gap-1 max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">
+            <div className="bg-muted px-3 py-1.5 rounded-md text-xs font-medium text-muted-foreground flex items-center gap-1 max-[480px]:px-2 max-[480px]:py-1 max-[480px]:text-[10px]">
               <TrendingUp className="w-3 h-3" />
               Más Común: {estadisticas.tipoMasComun}
             </div>

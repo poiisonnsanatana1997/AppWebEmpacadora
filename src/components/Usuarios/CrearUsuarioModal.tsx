@@ -1,7 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { UserPlus, Loader2 } from 'lucide-react';
 import {
   Dialog,
@@ -27,23 +26,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { UsuarioFormData } from '@/types/Usuarios/usuarios.type';
-
-const formSchema = z.object({
-  username: z.string().min(3, 'El nombre de usuario debe tener al menos 3 caracteres'),
-  email: z.string().email('Email inválido'),
-  password: z.string().min(6, 'La contraseña debe tener al menos 6 caracteres'),
-  confirmPassword: z.string().min(1, 'Confirma tu contraseña'),
-  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  phoneNumber: z.string().min(1, 'El número de teléfono es requerido'),
-  isActive: z.boolean().optional(),
-  roleId: z.number().min(1, 'Debe seleccionar un rol'),
-}).refine((data) => data.password === data.confirmPassword, {
-  message: "Las contraseñas no coinciden",
-  path: ["confirmPassword"],
-});
-
-type FormValues = z.infer<typeof formSchema>;
+import type { UsuarioFormData } from '@/types/Usuarios/usuarios.type';
+import { crearUsuarioSchema, type CrearUsuarioFormData } from '@/schemas/usuariosSchema';
+import { logError } from '@/utils/logger';
 
 interface CrearUsuarioModalProps {
   isOpen: boolean;
@@ -51,15 +36,15 @@ interface CrearUsuarioModalProps {
   onSubmit: (data: UsuarioFormData) => void;
 }
 
-export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
+export function CrearUsuarioModal({
   isOpen,
   onClose,
   onSubmit,
-}) => {
+}: CrearUsuarioModalProps) {
   const [isLoading, setIsLoading] = useState(false);
-  
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+
+  const form = useForm<CrearUsuarioFormData>({
+    resolver: zodResolver(crearUsuarioSchema),
     defaultValues: {
       username: '',
       email: '',
@@ -72,13 +57,13 @@ export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
     },
   });
 
-  const handleSubmit = async (data: FormValues) => {
+  const handleSubmit = async (data: CrearUsuarioFormData) => {
     setIsLoading(true);
     try {
-      const { confirmPassword, ...userData } = data;
+      const { confirmPassword: _, ...userData } = data;
       await onSubmit(userData as UsuarioFormData);
-    } catch (error) {
-      console.error('Error al crear usuario:', error);
+    } catch (err) {
+      logError('Error al crear usuario', err);
     } finally {
       setIsLoading(false);
     }
@@ -86,8 +71,9 @@ export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="w-[95vw] max-w-[500px] mx-auto p-3 sm:p-4 md:p-6 md:max-w-[600px] lg:max-w-[700px] xl:max-w-[800px] max-h-[90vh] overflow-y-auto">
-        <DialogHeader className="pb-3 sm:pb-4">
+      <DialogContent className="w-[95vw] max-w-[500px] mx-auto p-0 md:max-w-[600px] lg:max-w-[700px] xl:max-w-[800px] max-h-[90vh] overflow-y-auto">
+        <div className="p-6">
+        <DialogHeader className="pb-4">
           <DialogTitle className="flex items-center gap-2 text-base sm:text-lg md:text-xl">
             <UserPlus className="h-4 w-4 sm:h-5 sm:w-5 text-green-600 flex-shrink-0" />
             <span className="break-words">Crear Nuevo Usuario</span>
@@ -97,8 +83,8 @@ export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-3 sm:space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+          <form onSubmit={form.handleSubmit(handleSubmit)} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
                 name="username"
@@ -184,8 +170,8 @@ export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
               render={({ field }) => (
                 <FormItem>
                   <FormLabel className="text-sm sm:text-base font-medium">Rol</FormLabel>
-                  <Select 
-                    onValueChange={(value) => field.onChange(parseInt(value))} 
+                  <Select
+                    onValueChange={(value) => field.onChange(parseInt(value))}
                     value={field.value.toString()}
                     disabled={isLoading}
                   >
@@ -205,17 +191,17 @@ export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
               )}
             />
             <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-4 sm:pt-6">
-              <Button 
-                type="button" 
-                variant="outline" 
-                onClick={onClose} 
+              <Button
+                type="button"
+                variant="outline"
+                onClick={onClose}
                 className="w-full sm:w-auto text-sm sm:text-base py-2 sm:py-2.5"
                 disabled={isLoading}
               >
                 Cancelar
               </Button>
-              <Button 
-                type="submit" 
+              <Button
+                type="submit"
                 className="w-full sm:w-auto text-sm sm:text-base py-2 sm:py-2.5"
                 disabled={isLoading}
               >
@@ -231,7 +217,8 @@ export const CrearUsuarioModal: React.FC<CrearUsuarioModalProps> = ({
             </div>
           </form>
         </Form>
+        </div>
       </DialogContent>
     </Dialog>
   );
-}; 
+}

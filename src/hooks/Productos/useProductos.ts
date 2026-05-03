@@ -1,10 +1,8 @@
 import { useState, useCallback } from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ProductoDto, BaseProductoDto } from '@/types/Productos/productos.types';
 import { ProductosService } from '@/services/productos.service';
-import { productFormSchema } from '@/schemas/productFormSchema';
 import { useGlobalCache } from '@/hooks/useGlobalCache';
+import { logError } from '@/utils/logger';
 
 export const useProductos = () => {
   const { productos, isLoading: cacheLoading, error: cacheError, fetchProductos } = useGlobalCache();
@@ -13,29 +11,13 @@ export const useProductos = () => {
   const [selectedProducto, setSelectedProducto] = useState<ProductoDto | null>(null);
   const [error, setError] = useState<string | null>(null);
 
-  const form = useForm({
-    resolver: zodResolver(productFormSchema),
-    defaultValues: {
-      codigo: '',
-      nombre: '',
-      variedad: '',
-      unidadMedida: 'kilogramos',
-      precio: 0,
-      fecha: new Date().toISOString(),
-      imagen: '',
-      activo: true
-    }
-  });
-
   const cargarProductos = useCallback(async () => {
     try {
       setError(null);
       await fetchProductos();
-    } catch (error: any) {
-      console.error('Error al cargar productos:', error);
-      // No establecer error si es un error de autenticación (401)
-      // ya que el interceptor de axios se encargará de manejar la sesión
-      if (error?.response?.status !== 401) {
+    } catch (err: any) {
+      logError('Error al cargar productos', err);
+      if (err?.response?.status !== 401) {
         setError('Error al cargar los productos. Por favor, intenta nuevamente.');
       }
     }
@@ -44,28 +26,16 @@ export const useProductos = () => {
   const handleOpenModal = useCallback((producto?: ProductoDto) => {
     if (producto) {
       setSelectedProducto(producto);
-      form.reset({
-        codigo: producto.codigo,
-        nombre: producto.nombre,
-        variedad: producto.variedad,
-        unidadMedida: producto.unidadMedida,
-        precio: producto.precio,
-        fecha: producto.fechaRegistro,
-        imagen: producto.imagen,
-        activo: producto.activo
-      });
     } else {
       setSelectedProducto(null);
-      form.reset();
     }
     setIsModalOpen(true);
-  }, [form]);
+  }, []);
 
   const handleCloseModal = useCallback(() => {
     setIsModalOpen(false);
     setSelectedProducto(null);
-    form.reset();
-  }, [form]);
+  }, []);
 
   const onSubmit = useCallback(async (data: BaseProductoDto) => {
     try {
@@ -83,13 +53,12 @@ export const useProductos = () => {
       }
       await cargarProductos();
       handleCloseModal();
-    } catch (error: any) {
-      console.error('Error al guardar producto:', error);
-      // No establecer error si es un error de autenticación (401)
-      if (error?.response?.status !== 401) {
+    } catch (err: any) {
+      logError('Error al guardar producto', err);
+      if (err?.response?.status !== 401) {
         setError('Error al guardar el producto. Por favor, intenta nuevamente.');
       }
-      throw error;
+      throw err;
     } finally {
       setIsLoading(false);
     }
@@ -100,13 +69,12 @@ export const useProductos = () => {
       setError(null);
       await ProductosService.eliminarProducto(id);
       await cargarProductos();
-    } catch (error: any) {
-      console.error('Error al eliminar producto:', error);
-      // No establecer error si es un error de autenticación (401)
-      if (error?.response?.status !== 401) {
+    } catch (err: any) {
+      logError('Error al eliminar producto', err);
+      if (err?.response?.status !== 401) {
         setError('Error al eliminar el producto. Por favor, intenta nuevamente.');
       }
-      throw error;
+      throw err;
     }
   }, [cargarProductos]);
 
@@ -116,7 +84,6 @@ export const useProductos = () => {
     isModalOpen,
     selectedProducto,
     error: error || cacheError.productos,
-    form,
     cargarProductos,
     handleOpenModal,
     handleCloseModal,

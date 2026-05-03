@@ -41,7 +41,7 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-72 text-gray-500 w-full md:h-96 max-[480px]:h-60">
+      <div className="flex items-center justify-center h-72 text-muted-foreground w-full md:h-96 max-[480px]:h-60">
         <div>Cargando gráficos...</div>
       </div>
     );
@@ -77,17 +77,17 @@ export const ChartsSection: React.FC<ChartsSectionProps> = ({
             colores={coloresGraficos.coloresDistribucion}
           />
         ) : distribucionLoading ? (
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 min-h-[500px] flex items-center justify-center">
-            <div className="text-gray-500">Cargando distribución...</div>
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-border min-h-[500px] flex items-center justify-center">
+            <div className="text-muted-foreground">Cargando distribución...</div>
           </div>
         ) : (
-          <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 min-h-[500px] flex flex-col">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <div className="bg-white rounded-xl p-6 shadow-sm border border-border min-h-[500px] flex flex-col">
+            <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
               <Package className="w-5 h-5" />
               Distribución por Tipos
             </h3>
             <div className="flex-1 flex items-center justify-center text-center">
-              <div className="text-gray-500">
+              <div className="text-muted-foreground">
                 <Package className="w-12 h-12 mx-auto mb-3 opacity-50" />
                 <p className="text-sm">No hay datos de inventario disponibles</p>
                 <p className="text-xs mt-1 opacity-75">Los gráficos aparecerán cuando haya datos en el sistema</p>

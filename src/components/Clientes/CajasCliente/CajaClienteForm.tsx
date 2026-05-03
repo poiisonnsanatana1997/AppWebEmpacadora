@@ -85,9 +85,9 @@ export const CajaClienteForm: React.FC<CajaClienteFormProps> = ({
               placeholder="Nombre de la caja"
               maxLength={50}
             />
-            <Package className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Package className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             Máximo 50 caracteres
           </p>
         </div>
@@ -106,9 +106,9 @@ export const CajaClienteForm: React.FC<CajaClienteFormProps> = ({
               placeholder="0.00"
               required
             />
-            <Weight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <Weight className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             Peso en kilogramos (mínimo 0.01 kg)
           </p>
         </div>
@@ -126,9 +126,9 @@ export const CajaClienteForm: React.FC<CajaClienteFormProps> = ({
               onChange={(e) => setPrecio(e.target.value)}
               placeholder="0.00"
             />
-            <DollarSign className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-gray-400" />
+            <DollarSign className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           </div>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             Precio en pesos mexicanos
           </p>
         </div>
@@ -137,7 +137,7 @@ export const CajaClienteForm: React.FC<CajaClienteFormProps> = ({
       </div>
 
       {/* Botones */}
-      <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+      <div className="flex justify-end gap-3 pt-4 border-t border-border">
         <Button
           type="button"
           variant="outline"

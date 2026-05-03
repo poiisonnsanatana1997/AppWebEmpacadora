@@ -32,7 +32,7 @@ const IndicatorCard: React.FC<IndicatorCardProps> = ({
     initial={{ opacity: 0, x: -5 }}
     animate={{ opacity: 1, x: 0 }}
     transition={{ duration: 0.3, delay }}
-    className="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex items-center gap-3 transition-all duration-200 min-h-[80px] w-full overflow-hidden hover:border-indigo-200 hover:bg-indigo-50 md:p-5 md:gap-4 md:min-h-[90px] max-[480px]:p-3 max-[480px]:gap-2 max-[480px]:min-h-[70px] max-[480px]:rounded-lg"
+    className="bg-white p-4 rounded-xl shadow-sm border border-border flex items-center gap-3 transition-all duration-200 min-h-[80px] w-full overflow-hidden hover:border-indigo-200 hover:bg-indigo-50 md:p-5 md:gap-4 md:min-h-[90px] max-[480px]:p-3 max-[480px]:gap-2 max-[480px]:min-h-[70px] max-[480px]:rounded-lg"
   >
     <div 
       className="p-2 rounded-lg flex items-center justify-center transition-all duration-200 flex-shrink-0 min-w-[40px] min-h-[40px] md:p-3 md:rounded-xl md:min-w-[48px] md:min-h-[48px] max-[480px]:p-2 max-[480px]:rounded-lg max-[480px]:min-w-[36px] max-[480px]:min-h-[36px]"
@@ -44,10 +44,10 @@ const IndicatorCard: React.FC<IndicatorCardProps> = ({
       {icon}
     </div>
     <div className="flex flex-col gap-1 flex-1">
-      <span className="text-xl font-semibold text-slate-700 leading-tight break-words md:text-2xl max-[480px]:text-lg">
+      <span className="text-xl font-semibold text-foreground leading-tight break-words md:text-2xl max-[480px]:text-lg">
         {value}
       </span>
-      <span className="text-xs text-slate-500 font-medium leading-snug break-words md:text-sm max-[480px]:text-xs">
+      <span className="text-xs text-muted-foreground font-medium leading-snug break-words md:text-sm max-[480px]:text-xs">
         {label}
       </span>
     </div>
@@ -59,7 +59,7 @@ export const IndicatorsSection: React.FC<IndicatorsSectionProps> = ({
   loading = false
 }) => {
   const LoadingSkeleton = () => (
-    <div className="h-6 w-20 bg-gray-200 animate-pulse rounded"></div>
+    <div className="h-6 w-20 bg-muted animate-pulse rounded"></div>
   );
 
   return (

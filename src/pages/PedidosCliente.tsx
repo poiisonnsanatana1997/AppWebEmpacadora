@@ -108,7 +108,7 @@ export default function PedidosCliente() {
 
         {/* Contenedor principal de la tabla de pedidos */}
         <motion.div
-          className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden w-full md:rounded-xl sm:rounded-lg"
+          className="bg-white rounded-2xl shadow-sm border border-border overflow-hidden w-full md:rounded-xl sm:rounded-lg"
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: 0.2 }}

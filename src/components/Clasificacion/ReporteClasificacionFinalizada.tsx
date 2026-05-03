@@ -236,7 +236,7 @@ const ReporteClasificacionFinalizada: React.FC<ReporteClasificacionFinalizadaPro
         </Button>
       </CardHeader>
       <CardContent>
-        <div className="text-xs text-gray-700">
+        <div className="text-xs text-foreground">
           <span>Haz clic en "Descargar Excel" para obtener el reporte con formato visual.</span>
         </div>
       </CardContent>

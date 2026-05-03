@@ -9,13 +9,14 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { 
-  Calculator, 
+import {
+  Calculator,
   TrendingUp,
   AlertTriangle,
   CheckCircle,
   Clock
 } from 'lucide-react';
+import { TipoBadge } from '../TipoBadge';
 
 interface CalculoDiferenciasProps {
   diferencias: Array<{
@@ -31,26 +32,9 @@ interface CalculoDiferenciasProps {
 }
 
 export const CalculoDiferencias: React.FC<CalculoDiferenciasProps> = ({ diferencias }) => {
-  const getTipoBadge = (tipo: string) => {
-    const tipoConfig = {
-      'S': { variant: 'default' as const, className: 'bg-blue-100 text-blue-800' },
-      'M': { variant: 'secondary' as const, className: 'bg-green-100 text-green-800' },
-      'L': { variant: 'outline' as const, className: 'bg-orange-100 text-orange-800' },
-      'XL': { variant: 'destructive' as const, className: 'bg-red-100 text-red-800' },
-    };
-
-    const config = tipoConfig[tipo as keyof typeof tipoConfig] || tipoConfig['S'];
-
-    return (
-      <Badge variant={config.variant} className={config.className}>
-        {tipo}
-      </Badge>
-    );
-  };
-
   const getCumplimientoIcon = (porcentaje: number) => {
-    if (porcentaje >= 90) return <CheckCircle className="h-4 w-4 text-green-600" />;
-    if (porcentaje >= 70) return <TrendingUp className="h-4 w-4 text-blue-600" />;
+    if (porcentaje >= 100) return <CheckCircle className="h-4 w-4 text-green-600" />;
+    if (porcentaje >= 70) return <TrendingUp className="h-4 w-4 text-primary" />;
     if (porcentaje >= 50) return <Clock className="h-4 w-4 text-yellow-600" />;
     return <AlertTriangle className="h-4 w-4 text-red-600" />;
   };
@@ -108,7 +92,7 @@ export const CalculoDiferencias: React.FC<CalculoDiferenciasProps> = ({ diferenc
             {diferencias.map((diferencia) => (
               <TableRow key={diferencia.tipo}>
                 <TableCell>
-                  {getTipoBadge(diferencia.tipo)}
+                  <TipoBadge tipo={diferencia.tipo} />
                 </TableCell>
                 <TableCell className="text-right font-medium">
                   {diferencia.cantidadRequerida.toLocaleString()}

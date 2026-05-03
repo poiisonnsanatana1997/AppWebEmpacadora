@@ -20,10 +20,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
       <div className="flex items-center gap-2 flex-1 min-w-0 md:gap-3 max-[480px]:flex-col max-[480px]:items-start max-[480px]:gap-1">
         <BarChart3 size={24} color="#6366f1" />
         <div>
-          <h2 className="text-xl font-semibold text-gray-800 m-0 leading-tight md:text-2xl max-[480px]:text-lg">
+          <h2 className="text-xl font-semibold text-foreground m-0 leading-tight md:text-2xl max-[480px]:text-lg">
             Dashboard Analytics
           </h2>
-          <p className="text-xs text-gray-500 m-0 mt-1 leading-snug md:text-sm max-[480px]:text-xs">
+          <p className="text-xs text-muted-foreground m-0 mt-1 leading-snug md:text-sm max-[480px]:text-xs">
             Análisis detallado del inventario
           </p>
         </div>

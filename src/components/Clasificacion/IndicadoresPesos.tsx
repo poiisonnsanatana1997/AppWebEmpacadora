@@ -15,6 +15,19 @@ interface IndicadoresPesosProps {
   compact?: boolean;
 }
 
+const formatoKg = (valor: number) => `${valor.toFixed(2)} kg`;
+
+const getProgressColors = (progreso: number) => {
+  if (progreso >= 95) return { barColor: 'bg-green-500', textColor: 'text-green-600', bgColor: 'bg-green-100' };
+  if (progreso >= 80) return { barColor: 'bg-blue-500', textColor: 'text-primary', bgColor: 'bg-blue-100' };
+  if (progreso >= 60) return { barColor: 'bg-yellow-500', textColor: 'text-yellow-600', bgColor: 'bg-yellow-100' };
+  if (progreso >= 40) return { barColor: 'bg-orange-500', textColor: 'text-orange-600', bgColor: 'bg-orange-100' };
+  return { barColor: 'bg-red-500', textColor: 'text-red-600', bgColor: 'bg-red-100' };
+};
+
+const pctStr = (parte: number, total: number) =>
+  total > 0 ? ((parte / total) * 100).toFixed(1) : '0.0';
+
 export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
   pesoXL,
   pesoL,
@@ -27,43 +40,6 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
   title = "Indicadores de Pesos",
   compact = false
 }) => {
-  // Formateador de peso en kg
-  const formatoKg = (valor: number) => `${valor.toFixed(2)} kg`;
-
-  // Función para obtener colores del progreso según el porcentaje
-  const getProgressColors = (progreso: number) => {
-    if (progreso >= 95) {
-      return {
-        barColor: 'bg-green-500',
-        textColor: 'text-green-600',
-        bgColor: 'bg-green-100'
-      };
-    } else if (progreso >= 80) {
-      return {
-        barColor: 'bg-blue-500',
-        textColor: 'text-blue-600',
-        bgColor: 'bg-blue-100'
-      };
-    } else if (progreso >= 60) {
-      return {
-        barColor: 'bg-yellow-500',
-        textColor: 'text-yellow-600',
-        bgColor: 'bg-yellow-100'
-      };
-    } else if (progreso >= 40) {
-      return {
-        barColor: 'bg-orange-500',
-        textColor: 'text-orange-600',
-        bgColor: 'bg-orange-100'
-      };
-    } else {
-      return {
-        barColor: 'bg-red-500',
-        textColor: 'text-red-600',
-        bgColor: 'bg-red-100'
-      };
-    }
-  };
 
   // Peso total clasificado (SOLO tarimas por tipos, NO incluye retornos ni mermas)
   const pesoTotalClasificado = pesoXL + pesoL + pesoM + pesoS;
@@ -87,25 +63,25 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="text-center p-3 bg-purple-50 rounded-lg">
               <div className="text-purple-600 font-bold text-lg">{formatoKg(pesoXL)}</div>
-              <div className="text-xs text-gray-500 mt-1">🟣 XL</div>
+              <div className="text-xs text-muted-foreground mt-1">🟣 XL</div>
             </div>
             <div className="text-center p-3 bg-blue-50 rounded-lg">
-              <div className="text-blue-600 font-bold text-lg">{formatoKg(pesoL)}</div>
-              <div className="text-xs text-gray-500 mt-1">🔵 L</div>
+              <div className="text-primary font-bold text-lg">{formatoKg(pesoL)}</div>
+              <div className="text-xs text-muted-foreground mt-1">🔵 L</div>
             </div>
             <div className="text-center p-3 bg-green-50 rounded-lg">
               <div className="text-green-600 font-bold text-lg">{formatoKg(pesoM)}</div>
-              <div className="text-xs text-gray-500 mt-1">🟢 M</div>
+              <div className="text-xs text-muted-foreground mt-1">🟢 M</div>
             </div>
             <div className="text-center p-3 bg-red-50 rounded-lg">
               <div className="text-red-600 font-bold text-lg">{formatoKg(pesoS)}</div>
-              <div className="text-xs text-gray-500 mt-1">🔴 S</div>
+              <div className="text-xs text-muted-foreground mt-1">🔴 S</div>
             </div>
           </div>
           {showProgress && (
             <div className="mt-4 pt-3 border-t">
               <div className="flex justify-between items-center mb-2">
-                <span className="text-sm text-gray-600">Progreso:</span>
+                <span className="text-sm text-muted-foreground">Progreso:</span>
                 <span className={`font-bold ${getProgressColors(progreso).textColor}`}>
                   {progreso >= 99.95 && progreso < 100 
                     ? progreso.toFixed(2) 
@@ -113,13 +89,13 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
                   }%
                 </span>
               </div>
-              <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="w-full bg-muted rounded-full h-2">
                 <div 
                   className={`${getProgressColors(progreso).barColor} h-2 rounded-full transition-all duration-500 ease-in-out`}
                   style={{ width: `${Math.min(progreso, 100)}%` }}
                 ></div>
               </div>
-              <div className="flex justify-between items-center mt-2 text-xs text-gray-500">
+              <div className="flex justify-between items-center mt-2 text-xs text-muted-foreground">
                 <span>Procesado: {formatoKg(pesoTotalProcesado)}</span>
                 <span>Esperado: {formatoKg(pesoTotalEsperado)}</span>
               </div>
@@ -138,26 +114,26 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
           <CardTitle className="text-lg flex items-center gap-2">
             <Scale className="h-5 w-5" />
             <span>Pesos por Tipo</span>
-            <span className="text-xs text-gray-400">(kg)</span>
+            <span className="text-xs text-muted-foreground">(kg)</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-2 gap-4 text-center">
             <div>
               <div className="text-purple-600 font-bold text-xl">{formatoKg(pesoXL)}</div>
-              <div className="text-xs text-gray-500 mt-1">🟣 XL</div>
+              <div className="text-xs text-muted-foreground mt-1">🟣 XL</div>
             </div>
             <div>
-              <div className="text-blue-600 font-bold text-xl">{formatoKg(pesoL)}</div>
-              <div className="text-xs text-gray-500 mt-1">🔵 L</div>
+              <div className="text-primary font-bold text-xl">{formatoKg(pesoL)}</div>
+              <div className="text-xs text-muted-foreground mt-1">🔵 L</div>
             </div>
             <div>
               <div className="text-green-600 font-bold text-xl">{formatoKg(pesoM)}</div>
-              <div className="text-xs text-gray-500 mt-1">🟢 M</div>
+              <div className="text-xs text-muted-foreground mt-1">🟢 M</div>
             </div>
             <div>
               <div className="text-red-600 font-bold text-xl">{formatoKg(pesoS)}</div>
-              <div className="text-xs text-gray-500 mt-1">🔴 S</div>
+              <div className="text-xs text-muted-foreground mt-1">🔴 S</div>
             </div>
           </div>
         </CardContent>
@@ -169,31 +145,31 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
           <CardTitle className="text-lg flex items-center gap-2">
             <Target className="h-5 w-5" />
             <span>Resumen de Pesos</span>
-            <span className="text-xs text-gray-400">(kg)</span>
+            <span className="text-xs text-muted-foreground">(kg)</span>
           </CardTitle>
         </CardHeader>
         <CardContent>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Total Clasificado:</span>
-              <span className="font-bold text-blue-600">{formatoKg(pesoTotalClasificado)}</span>
+              <span className="text-sm text-muted-foreground">Total Clasificado:</span>
+              <span className="font-bold text-primary">{formatoKg(pesoTotalClasificado)}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Retornos:</span>
+              <span className="text-sm text-muted-foreground">Retornos:</span>
               <span className="font-medium text-orange-600">{formatoKg(pesoRetornos)}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Mermas:</span>
+              <span className="text-sm text-muted-foreground">Mermas:</span>
               <span className="font-medium text-pink-600">{formatoKg(pesoMermas)}</span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Peso Esperado:</span>
-              <span className="font-medium text-gray-800">{formatoKg(pesoTotalEsperado)}</span>
+              <span className="text-sm text-muted-foreground">Peso Esperado:</span>
+              <span className="font-medium text-foreground">{formatoKg(pesoTotalEsperado)}</span>
             </div>
             {showProgress && (
               <div className="pt-2 border-t">
                 <div className="flex justify-between items-center mb-1">
-                  <span className="text-sm text-gray-600">Progreso:</span>
+                  <span className="text-sm text-muted-foreground">Progreso:</span>
                   <span className={`font-bold ${getProgressColors(progreso).textColor}`}>
                     {progreso >= 99.95 && progreso < 100 
                       ? progreso.toFixed(2) 
@@ -201,7 +177,7 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
                     }%
                   </span>
                 </div>
-                <div className="w-full bg-gray-200 rounded-full h-2">
+                <div className="w-full bg-muted rounded-full h-2">
                   <div 
                     className={`${getProgressColors(progreso).barColor} h-2 rounded-full transition-all duration-500 ease-in-out`}
                     style={{ width: `${Math.min(progreso, 100)}%` }}
@@ -224,24 +200,24 @@ export const IndicadoresPesos: React.FC<IndicadoresPesosProps> = ({
         <CardContent>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Total Tipos:</span>
-              <span className="font-medium text-gray-800">
+              <span className="text-sm text-muted-foreground">Total Tipos:</span>
+              <span className="font-medium text-foreground">
                 {formatoKg(pesoXL + pesoL + pesoM + pesoS)}
               </span>
             </div>
             <div className="flex justify-between items-center">
-              <span className="text-sm text-gray-600">Diferencia:</span>
+              <span className="text-sm text-muted-foreground">Diferencia:</span>
               <span className={`font-medium ${pesoTotalProcesado >= pesoTotalEsperado ? 'text-green-600' : 'text-red-600'}`}>
                 {formatoKg(Math.abs(pesoTotalProcesado - pesoTotalEsperado))}
                 {pesoTotalProcesado >= pesoTotalEsperado ? ' (Sobrante)' : ' (Faltante)'}
               </span>
             </div>
             <div className="pt-2 border-t">
-              <div className="text-xs text-gray-500 space-y-1">
-                <div>🟣 XL: {((pesoXL / pesoTotalClasificado) * 100).toFixed(1)}%</div>
-                <div>🔵 L: {((pesoL / pesoTotalClasificado) * 100).toFixed(1)}%</div>
-                <div>🟢 M: {((pesoM / pesoTotalClasificado) * 100).toFixed(1)}%</div>
-                <div>🔴 S: {((pesoS / pesoTotalClasificado) * 100).toFixed(1)}%</div>
+              <div className="text-xs text-muted-foreground space-y-1">
+                <div>🟣 XL: {pctStr(pesoXL, pesoTotalClasificado)}%</div>
+                <div>🔵 L: {pctStr(pesoL, pesoTotalClasificado)}%</div>
+                <div>🟢 M: {pctStr(pesoM, pesoTotalClasificado)}%</div>
+                <div>🔴 S: {pctStr(pesoS, pesoTotalClasificado)}%</div>
               </div>
             </div>
           </div>

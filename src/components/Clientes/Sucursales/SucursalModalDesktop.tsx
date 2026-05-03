@@ -74,16 +74,16 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
                   variant="ghost"
                   size="sm"
                   onClick={onCancelForm}
-                  className="h-8 w-8 p-0 hover:bg-gray-100"
+                  className="h-8 w-8 p-0 hover:bg-muted"
                 >
                   <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
                   <DialogTitle className="flex items-center gap-2 text-lg">
-                    <Building2 className="h-5 w-5 text-blue-600" />
+                    <Building2 className="h-5 w-5 text-primary" />
                     {sucursalSeleccionada ? 'Editar Sucursal' : 'Nueva Sucursal'}
                   </DialogTitle>
-                  <DialogDescription className="text-sm text-gray-600">
+                  <DialogDescription className="text-sm text-muted-foreground">
                     {sucursalSeleccionada 
                       ? 'Modifica la información de la sucursal'
                       : `Crear sucursal para ${clienteNombre}`
@@ -109,23 +109,23 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
   // Vista de lista de sucursales
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-4xl w-full max-h-[90vh] p-0 bg-white shadow-lg border border-gray-200 rounded-lg overflow-hidden">
+      <DialogContent className="max-w-4xl w-full max-h-[90vh] p-0 bg-white shadow-lg border border-border rounded-lg overflow-hidden">
         {/* Header profesional */}
-        <DialogHeader className="px-6 py-4 bg-white border-b border-gray-200">
+        <DialogHeader className="px-6 py-4 bg-white border-b border-border">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="p-2 bg-gray-100 rounded-lg">
-                <Building2 className="h-5 w-5 text-gray-600" />
+              <div className="p-2 bg-muted rounded-lg">
+                <Building2 className="h-5 w-5 text-muted-foreground" />
               </div>
               <div>
-                <DialogTitle className="text-lg font-semibold text-gray-900">
+                <DialogTitle className="text-lg font-semibold text-foreground">
                   Sucursales de {clienteNombre}
                 </DialogTitle>
-                <p className="text-sm text-gray-500 mt-0.5">Administra las sucursales del cliente</p>
+                <p className="text-sm text-muted-foreground mt-0.5">Administra las sucursales del cliente</p>
               </div>
             </div>
             <div className="flex items-center gap-2 mr-8">
-              <div className="text-sm text-gray-500 bg-gray-50 px-3 py-1 rounded-md border">
+              <div className="text-sm text-muted-foreground bg-muted px-3 py-1 rounded-md border">
                 {sucursales.length} sucursales
               </div>
               <Button
@@ -145,18 +145,18 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
           <div className="p-6">
             {loading ? (
               <div className="flex flex-col items-center justify-center py-12">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-400 mb-3"></div>
-                <span className="text-sm text-gray-500">Cargando sucursales...</span>
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mb-3"></div>
+                <span className="text-sm text-muted-foreground">Cargando sucursales...</span>
               </div>
             ) : sucursales.length === 0 ? (
               <div className="flex flex-col items-center justify-center py-12">
-                <div className="bg-gray-100 rounded-full p-3 mb-3">
-                  <Building2 className="h-6 w-6 text-gray-400" />
+                <div className="bg-muted rounded-full p-3 mb-3">
+                  <Building2 className="h-6 w-6 text-muted-foreground" />
                 </div>
-                <h3 className="text-base font-medium text-gray-700 mb-1">
+                <h3 className="text-base font-medium text-foreground mb-1">
                   No hay sucursales
                 </h3>
-                <p className="text-sm text-gray-500 text-center mb-4 max-w-sm">
+                <p className="text-sm text-muted-foreground text-center mb-4 max-w-sm">
                   Comienza creando la primera sucursal para este cliente
                 </p>
                 <Button
@@ -170,15 +170,15 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
             ) : (
               <div className="space-y-3">
                 {sucursales.map((sucursal) => (
-                  <div key={sucursal.id} className="bg-white border border-gray-200 rounded-lg p-4 hover:bg-gray-50 transition-colors">
+                  <div key={sucursal.id} className="bg-white border border-border rounded-lg p-4 hover:bg-muted transition-colors">
                     <div className="flex items-start justify-between">
                       <div className="flex items-start gap-3">
-                        <div className="bg-gray-100 p-2 rounded-lg">
-                          <Building2 className="h-4 w-4 text-gray-600" />
+                        <div className="bg-muted p-2 rounded-lg">
+                          <Building2 className="h-4 w-4 text-muted-foreground" />
                         </div>
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-2 mb-1">
-                            <h3 className="text-base font-medium text-gray-900 truncate">{sucursal.nombre}</h3>
+                            <h3 className="text-base font-medium text-foreground truncate">{sucursal.nombre}</h3>
                             <Badge 
                               variant={sucursal.activo ? "default" : "secondary"}
                               className={`text-xs ${
@@ -191,20 +191,20 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
                             </Badge>
                           </div>
                           
-                          <div className="space-y-1 text-sm text-gray-600">
+                          <div className="space-y-1 text-sm text-muted-foreground">
                             <div className="flex items-center gap-2">
-                              <MapPin className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                              <MapPin className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                               <span className="truncate" title={sucursal.direccion}>
                                 {sucursal.direccion}
                               </span>
                             </div>
                             <div className="flex items-center gap-2">
-                              <Phone className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                              <Phone className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                               <span>{sucursal.telefono}</span>
                             </div>
                             {sucursal.correo && (
                               <div className="flex items-center gap-2">
-                                <Mail className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                                <Mail className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                                 <span className="truncate" title={sucursal.correo}>
                                   {sucursal.correo}
                                 </span>
@@ -212,7 +212,7 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
                             )}
                             {sucursal.encargadoAlmacen && (
                               <div className="flex items-center gap-2">
-                                <User className="h-3 w-3 text-gray-400 flex-shrink-0" />
+                                <User className="h-3 w-3 text-muted-foreground flex-shrink-0" />
                                 <span className="truncate" title={sucursal.encargadoAlmacen}>
                                   {sucursal.encargadoAlmacen}
                                 </span>
@@ -227,9 +227,9 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
                           <Button 
                             variant="ghost" 
                             size="sm" 
-                            className="h-8 w-8 p-0 hover:bg-gray-100"
+                            className="h-8 w-8 p-0 hover:bg-muted"
                           >
-                            <MoreHorizontal className="h-4 w-4 text-gray-500" />
+                            <MoreHorizontal className="h-4 w-4 text-muted-foreground" />
                           </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="w-36">
@@ -237,7 +237,7 @@ export const SucursalModalDesktop: React.FC<SucursalModalDesktopProps> = ({
                             onClick={() => onEditarSucursal(sucursal)} 
                             className="text-sm cursor-pointer"
                           >
-                            <Edit className="h-4 w-4 mr-2 text-blue-600" />
+                            <Edit className="h-4 w-4 mr-2 text-primary" />
                             Editar
                           </DropdownMenuItem>
                           <DropdownMenuItem 

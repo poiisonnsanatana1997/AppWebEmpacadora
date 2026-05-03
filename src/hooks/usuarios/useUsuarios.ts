@@ -1,7 +1,8 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'sonner';
 import { usuariosService } from '../../services/usuarios.service';
-import { UsuarioDto, CrearUsuarioDto, ActualizarUsuarioDto, UsuarioFormData } from '../../types/Usuarios/usuarios.type';
+import type { UsuarioDto, CrearUsuarioDto, ActualizarUsuarioDto, UsuarioFormData } from '../../types/Usuarios/usuarios.type';
+import { logError } from '@/utils/logger';
 
 export const useUsuarios = () => {
   const [usuarios, setUsuarios] = useState<UsuarioDto[]>([]);
@@ -14,7 +15,8 @@ export const useUsuarios = () => {
       setIsLoading(true);
       const data = await usuariosService.obtenerUsuarios();
       setUsuarios(data);
-    } catch (error) {
+    } catch (err) {
+      logError('Error al cargar los usuarios', err);
       toast.error('Error al cargar los usuarios');
     } finally {
       setIsLoading(false);
@@ -22,11 +24,7 @@ export const useUsuarios = () => {
   }, []);
 
   const handleOpenModal = useCallback((usuario?: UsuarioDto) => {
-    if (usuario) {
-      setSelectedUsuario(usuario);
-    } else {
-      setSelectedUsuario(null);
-    }
+    setSelectedUsuario(usuario ?? null);
     setIsModalOpen(true);
   }, []);
 
@@ -43,7 +41,8 @@ export const useUsuarios = () => {
           phoneNumber: data.phoneNumber,
           isActive: data.isActive
         };
-        await usuariosService.actualizarUsuario(selectedUsuario.id, usuarioParaActualizar);
+        const actualizado = await usuariosService.actualizarUsuario(selectedUsuario.id, usuarioParaActualizar);
+        setUsuarios(prev => prev.map(u => u.id === actualizado.id ? actualizado : u));
         toast.success('Usuario actualizado correctamente');
       } else {
         const usuarioParaCrear: CrearUsuarioDto = {
@@ -55,15 +54,31 @@ export const useUsuarios = () => {
           isActive: data.isActive,
           roleId: data.roleId
         };
-        await usuariosService.crearUsuario(usuarioParaCrear);
+        const nuevo = await usuariosService.crearUsuario(usuarioParaCrear);
+        setUsuarios(prev => [...prev, nuevo]);
         toast.success('Usuario creado correctamente');
       }
       handleCloseModal();
-      cargarUsuarios();
-    } catch (error) {
+    } catch (err) {
+      logError('Error al guardar el usuario', err);
       toast.error('Error al guardar el usuario');
     }
-  }, [selectedUsuario, cargarUsuarios, handleCloseModal]);
+  }, [selectedUsuario, handleCloseModal]);
+
+  const toggleEstadoUsuario = useCallback(async (usuario: UsuarioDto, activo: boolean) => {
+    try {
+      const actualizado = await usuariosService.actualizarUsuario(usuario.id, {
+        name: usuario.name,
+        phoneNumber: usuario.phoneNumber,
+        isActive: activo
+      });
+      setUsuarios(prev => prev.map(u => u.id === actualizado.id ? actualizado : u));
+      toast.success(activo ? 'Usuario reactivado correctamente' : 'Usuario desactivado correctamente');
+    } catch (err) {
+      logError('Error al cambiar el estado del usuario', err);
+      toast.error('Error al cambiar el estado del usuario');
+    }
+  }, []);
 
   return {
     usuarios,
@@ -73,6 +88,7 @@ export const useUsuarios = () => {
     cargarUsuarios,
     handleOpenModal,
     handleCloseModal,
-    onSubmit
+    onSubmit,
+    toggleEstadoUsuario
   };
-}; 
+};

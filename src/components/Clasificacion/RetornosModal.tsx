@@ -73,31 +73,31 @@ export const RetornosModal: React.FC<RetornosModalProps> = ({
           
           <div className="max-h-96 overflow-y-auto">
             {retornos.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-muted-foreground">
                 No hay retornos registrados
               </div>
             ) : (
               <table className="min-w-full text-sm">
-                <thead className="sticky top-0 bg-gray-50">
+                <thead className="sticky top-0 bg-muted">
                   <tr>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Número</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Peso (kg)</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Observaciones</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Fecha</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Número</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Peso (kg)</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Observaciones</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Fecha</th>
                     {!disabled && onDeleteRetorno && (
-                      <th className="px-3 py-2 text-center font-medium text-gray-700">Acciones</th>
+                      <th className="px-3 py-2 text-center font-medium text-foreground">Acciones</th>
                     )}
                   </tr>
                 </thead>
                 <tbody>
-                  {retornos.map((retorno, idx) => (
-                    <tr key={idx} className="border-b hover:bg-gray-50">
+                  {retornos.map((retorno) => (
+                    <tr key={retorno.id} className="border-b hover:bg-muted">
                       <td className="px-3 py-2 font-medium">{retorno.numero}</td>
                       <td className="px-3 py-2 font-medium">{retorno.peso?.toFixed(2) || '0.00'}</td>
-                      <td className="px-3 py-2 text-gray-600 max-w-xs truncate" title={retorno.observaciones}>
+                      <td className="px-3 py-2 text-muted-foreground max-w-xs truncate" title={retorno.observaciones}>
                         {retorno.observaciones || '-'}
                       </td>
-                      <td className="px-3 py-2 text-gray-500 text-xs">
+                      <td className="px-3 py-2 text-muted-foreground text-xs">
                         {retorno.fechaRegistro ? new Date(retorno.fechaRegistro).toLocaleDateString('es-ES') : '-'}
                       </td>
                       {!disabled && onDeleteRetorno && (
@@ -121,7 +121,7 @@ export const RetornosModal: React.FC<RetornosModalProps> = ({
           </div>
 
           <DialogFooter className="flex justify-between">
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-muted-foreground">
               Total: {retornos.length} retorno(s) - Peso total: {retornos.reduce((sum, r) => sum + (r.peso || 0), 0).toFixed(2)} kg
             </div>
             <div className="flex gap-2">

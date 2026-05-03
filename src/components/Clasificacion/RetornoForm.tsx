@@ -51,11 +51,11 @@ export const RetornoForm: React.FC<RetornoFormProps> = ({ onSubmit, onCancel, is
                     placeholder={loadingRetornos ? "Cargando..." : "Generando número..."}
                     {...field}
                     readOnly
-                    className="bg-gray-50 cursor-not-allowed pr-10"
+                    className="bg-muted cursor-not-allowed pr-10"
                   />
                   {loadingRetornos && (
                     <div className="absolute inset-y-0 right-0 flex items-center pr-3">
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-gray-600"></div>
+                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-primary"></div>
                     </div>
                   )}
                 </div>

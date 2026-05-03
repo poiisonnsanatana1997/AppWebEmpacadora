@@ -12,15 +12,15 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
   isRefreshing = false,
 }) => {
   return (
-    <div className="flex items-center justify-between p-6 border-b border-gray-200">
+    <div className="flex items-center justify-between p-6 border-b border-border">
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-3">
-          <div className="p-2 bg-blue-100 rounded-lg">
-            <Package className="h-5 w-5 text-blue-600" />
+          <div className="p-2 bg-primary/10 rounded-lg">
+            <Package className="h-5 w-5 text-primary" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-semibold text-gray-900">Inventario de Tarimas</h2>
+              <h2 className="text-lg font-semibold text-foreground">Inventario de Tarimas</h2>
               {isRefreshing && (
                 <Badge
                   variant="secondary"
@@ -33,7 +33,7 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
                 </Badge>
               )}
             </div>
-            <p className="text-sm text-gray-500">
+            <p className="text-sm text-muted-foreground">
               Gestiona el inventario de tarimas en el sistema
             </p>
           </div>

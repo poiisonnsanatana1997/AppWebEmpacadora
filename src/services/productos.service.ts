@@ -1,6 +1,7 @@
 import type { ProductoDto, ActualizarProductoDto } from '@/types/Productos/productos.types';
 import api from '@/api/axios';
 import { AxiosError } from 'axios';
+import { logError } from '@/utils/logger';
 
 /**
  * Custom error class for product service errors
@@ -111,7 +112,7 @@ export const ProductosService = {
           const blob = await response.blob();
           data.set('imagen', blob, 'imagen.jpg');
         } catch (error) {
-          console.error('Error al convertir la imagen:', error);
+          logError('Error al convertir la imagen', error);
           // Si hay error al convertir, dejamos la imagen como está
         }
       } else if (!imagenBase64) {

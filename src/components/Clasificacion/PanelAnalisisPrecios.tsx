@@ -217,13 +217,13 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
   const getIconForChange = (porcentaje: number) => {
     if (porcentaje > 0) return <ArrowUpRight className="h-4 w-4 text-green-600" />;
     if (porcentaje < 0) return <ArrowDownRight className="h-4 w-4 text-red-600" />;
-    return <Minus className="h-4 w-4 text-gray-600" />;
+    return <Minus className="h-4 w-4 text-muted-foreground" />;
   };
 
   const getColorForChange = (porcentaje: number) => {
     if (porcentaje > 0) return 'text-green-600';
     if (porcentaje < 0) return 'text-red-600';
-    return 'text-gray-600';
+    return 'text-muted-foreground';
   };
 
   return (
@@ -233,17 +233,17 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
         <MetricCard variant="info">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Promedio</p>
-              <p className="text-2xl font-bold text-blue-600">${estadisticas.promedio.toFixed(2)}</p>
+              <p className="text-sm font-medium text-muted-foreground">Promedio</p>
+              <p className="text-2xl font-bold text-primary">${estadisticas.promedio.toFixed(2)}</p>
             </div>
-            <DollarSign className="h-8 w-8 text-blue-600" />
+            <DollarSign className="h-8 w-8 text-primary" />
           </div>
         </MetricCard>
 
         <MetricCard variant="success">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Máximo</p>
+              <p className="text-sm font-medium text-muted-foreground">Máximo</p>
               <p className="text-2xl font-bold text-green-600">${estadisticas.maximo.toFixed(2)}</p>
             </div>
             <TrendingUp className="h-8 w-8 text-green-600" />
@@ -253,7 +253,7 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
         <MetricCard variant="warning">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Mínimo</p>
+              <p className="text-sm font-medium text-muted-foreground">Mínimo</p>
               <p className="text-2xl font-bold text-yellow-600">${estadisticas.minimo.toFixed(2)}</p>
             </div>
             <TrendingDown className="h-8 w-8 text-yellow-600" />
@@ -263,7 +263,7 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
         <MetricCard variant="danger">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Rango</p>
+              <p className="text-sm font-medium text-muted-foreground">Rango</p>
               <p className="text-2xl font-bold text-red-600">${estadisticas.rango.toFixed(2)}</p>
             </div>
             <BarChart3 className="h-8 w-8 text-red-600" />
@@ -290,7 +290,7 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
               />
             ))}
           </BarChart>
-          <div className="flex justify-between mt-2 text-xs text-gray-500">
+          <div className="flex justify-between mt-2 text-xs text-muted-foreground">
             {distribucion.map(item => (
               <span key={item.tipo} className="text-center flex-1">
                 {item.tipo}
@@ -311,7 +311,7 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
         <CardContent>
           <div className="space-y-3">
             {diferencias.map((diferencia) => (
-              <div key={diferencia.tipo} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+              <div key={diferencia.tipo} className="flex items-center justify-between p-3 bg-muted rounded-lg">
                 <div className="flex items-center gap-3">
                   <Badge variant="outline" className="font-medium">
                     {diferencia.tipo}
@@ -320,7 +320,7 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
                 </div>
                 <div className="text-right">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm text-gray-500 line-through">
+                    <span className="text-sm text-muted-foreground line-through">
                       ${diferencia.original.toFixed(2)}
                     </span>
                     <span className={`font-bold ${getColorForChange(diferencia.porcentaje)}`}>
@@ -363,13 +363,13 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
                     recomendacion.tipo === 'success' ? 'text-green-600' :
                     recomendacion.tipo === 'warning' ? 'text-yellow-600' :
                     recomendacion.tipo === 'danger' ? 'text-red-600' :
-                    'text-blue-600'
+                    'text-primary'
                   }`} />
                   <div className="flex-1">
-                    <h4 className="font-semibold text-gray-900 mb-1">
+                    <h4 className="font-semibold text-foreground mb-1">
                       {recomendacion.titulo}
                     </h4>
-                    <p className="text-sm text-gray-600">
+                    <p className="text-sm text-muted-foreground">
                       {recomendacion.descripcion}
                     </p>
                   </div>
@@ -394,25 +394,25 @@ export const PanelAnalisisPrecios: React.FC<PanelAnalisisPreciosProps> = ({
               <div className="text-2xl font-bold text-purple-600">
                 {estadisticas.desviacionEstandar.toFixed(2)}
               </div>
-              <div className="text-sm text-gray-500">Desv. Estándar</div>
+              <div className="text-sm text-muted-foreground">Desv. Estándar</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">
+              <div className="text-2xl font-bold text-primary">
                 ${estadisticas.total.toFixed(2)}
               </div>
-              <div className="text-sm text-gray-500">Total</div>
+              <div className="text-sm text-muted-foreground">Total</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-green-600">
                 {diferencias.filter(d => d.esIncremento).length}
               </div>
-              <div className="text-sm text-gray-500">Incrementos</div>
+              <div className="text-sm text-muted-foreground">Incrementos</div>
             </div>
             <div className="text-center">
               <div className="text-2xl font-bold text-red-600">
                 {diferencias.filter(d => d.esDecremento).length}
               </div>
-              <div className="text-sm text-gray-500">Decrementos</div>
+              <div className="text-sm text-muted-foreground">Decrementos</div>
             </div>
           </div>
         </CardContent>

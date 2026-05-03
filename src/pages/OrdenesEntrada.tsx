@@ -22,6 +22,7 @@ import { PanelReporte } from '@/components/OrdenesEntrada/PanelReporte';
 
 // Importaciones de hooks y tipos
 import { useOrdenesEntrada } from '@/hooks/OrdenesEntrada/useOrdenesEntrada';
+import { logError } from '@/utils/logger';
 import { useModoReporte } from '@/hooks/OrdenesEntrada/useModoReporte';
 import { ESTADO_ORDEN, OrdenEntradaDto, OrdenEntradaFormData, CrearOrdenEntradaDto, ActualizarOrdenEntradaDto, estadoOrdenUtils } from '@/types/OrdenesEntrada/ordenesEntrada.types';
 import { ClasificacionService } from '@/services/clasificacion.service';
@@ -266,7 +267,7 @@ export default function OrdenesEntrada() {
       await actualizarOrden(codigo, ordenParaAPI);
       toast.success('Orden cancelada exitosamente');
     } catch (error) {
-      console.error('Error al cancelar la orden:', error);
+      logError('Error al cancelar la orden', error);
       toast.error('Error al cancelar la orden');
     }
   };

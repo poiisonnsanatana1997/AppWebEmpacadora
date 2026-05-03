@@ -91,7 +91,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
     return (
       <div className="space-y-3 p-4">
         {[...Array(3)].map((_, i) => (
-          <div key={i} className="h-12 bg-gray-200 animate-pulse rounded" />
+          <div key={i} className="h-12 bg-muted animate-pulse rounded" />
         ))}
       </div>
     );
@@ -101,7 +101,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
     <div className="overflow-hidden">
       {/* Botón para agregar nueva caja */}
       {!isAddingNew && (
-        <div className="p-4 border-b border-gray-200">
+        <div className="p-4 border-b border-border">
           <Button
             onClick={handleAddNew}
             size="sm"
@@ -116,11 +116,11 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
 
       <Table>
         <TableHeader>
-          <TableRow className="bg-gray-50 hover:bg-gray-50">
-            <TableHead className="font-semibold text-gray-700">Nombre</TableHead>
-            <TableHead className="font-semibold text-gray-700">Peso (kg)</TableHead>
-            <TableHead className="font-semibold text-gray-700">Precio</TableHead>
-            <TableHead className="font-semibold text-gray-700 w-[80px]">Eliminar</TableHead>
+          <TableRow className="bg-muted hover:bg-muted">
+            <TableHead className="font-semibold text-foreground">Nombre</TableHead>
+            <TableHead className="font-semibold text-foreground">Peso (kg)</TableHead>
+            <TableHead className="font-semibold text-foreground">Precio</TableHead>
+            <TableHead className="font-semibold text-foreground w-[80px]">Eliminar</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -129,7 +129,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
             <motion.tr
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="border-b border-gray-100 bg-green-50"
+              className="border-b border-border bg-green-50"
             >
               <TableCell>
                 <div className="flex items-center gap-2">
@@ -145,7 +145,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <Weight className="h-3 w-3 text-gray-400" />
+                  <Weight className="h-3 w-3 text-muted-foreground" />
                   <Input
                     type="number"
                     step="0.01"
@@ -156,12 +156,12 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
                     className="w-full max-w-[120px]"
                     disabled={creating}
                   />
-                  <span className="text-sm text-gray-500">kg</span>
+                  <span className="text-sm text-muted-foreground">kg</span>
                 </div>
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <DollarSign className="h-3 w-3 text-gray-400" />
+                  <DollarSign className="h-3 w-3 text-muted-foreground" />
                   <Input
                     type="number"
                     step="0.01"
@@ -181,7 +181,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
                     size="sm"
                     onClick={handleSaveNew}
                     disabled={creating || !newCaja.peso}
-                    className="h-8 w-8 p-0 hover:bg-green-100 text-green-600 hover:text-green-700"
+                    className="h-8 w-8 p-0 text-primary hover:bg-primary/10"
                   >
                     <Check className="h-4 w-4" />
                     <span className="sr-only">Guardar caja</span>
@@ -191,7 +191,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
                     size="sm"
                     onClick={handleCancelAdd}
                     disabled={creating}
-                    className="h-8 w-8 p-0 hover:bg-gray-100 text-gray-600 hover:text-gray-700"
+                    className="h-8 w-8 p-0 hover:bg-muted text-muted-foreground hover:text-foreground"
                   >
                     <X className="h-4 w-4" />
                     <span className="sr-only">Cancelar</span>
@@ -208,9 +208,9 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.2, delay: index * 0.05 }}
-              className="border-b border-gray-100 hover:bg-gray-50 transition-colors"
+              className="border-b border-border hover:bg-muted transition-colors"
             >
-              <TableCell className="font-medium text-gray-900">
+              <TableCell className="font-medium text-foreground">
                 <div className="flex items-center gap-2">
                   <Package className="h-4 w-4 text-green-500" />
                   <span>{caja.nombre || 'Sin nombre'}</span>
@@ -218,8 +218,8 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
               </TableCell>
               <TableCell>
                 <div className="flex items-center gap-2">
-                  <Weight className="h-3 w-3 text-gray-400" />
-                  <span className="font-medium text-gray-700">
+                  <Weight className="h-3 w-3 text-muted-foreground" />
+                  <span className="font-medium text-foreground">
                     {caja.peso.toFixed(2)} kg
                   </span>
                 </div>
@@ -227,13 +227,13 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
               <TableCell>
                 {caja.precio ? (
                   <div className="flex items-center gap-2">
-                    <DollarSign className="h-3 w-3 text-gray-400" />
-                    <span className="font-medium text-gray-700">
+                    <DollarSign className="h-3 w-3 text-muted-foreground" />
+                    <span className="font-medium text-foreground">
                       ${caja.precio.toFixed(2)}
                     </span>
                   </div>
                 ) : (
-                  <span className="text-gray-400 italic">No definido</span>
+                  <span className="text-muted-foreground italic">No definido</span>
                 )}
               </TableCell>
               <TableCell>
@@ -241,7 +241,7 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
                   variant="ghost"
                   size="sm"
                   onClick={() => onDelete(caja.id)}
-                  className="h-8 w-8 p-0 hover:bg-red-50 text-red-600 hover:text-red-700"
+                  className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
                 >
                   <Trash2 className="h-4 w-4" />
                   <span className="sr-only">Eliminar caja</span>
@@ -258,13 +258,13 @@ export const CajaClienteTable: React.FC<CajaClienteTableProps> = ({
             >
               <TableCell colSpan={4} className="text-center py-12">
                 <div className="flex flex-col items-center justify-center">
-                  <div className="bg-gray-50 rounded-full p-4 mb-4">
-                    <Package className="h-12 w-12 text-gray-400" />
+                  <div className="bg-muted rounded-full p-4 mb-4">
+                    <Package className="h-12 w-12 text-muted-foreground" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
                     No hay cajas registradas
                   </h3>
-                  <p className="text-sm text-gray-500 text-center max-w-md">
+                  <p className="text-sm text-muted-foreground text-center max-w-md">
                     Este cliente aún no tiene cajas registradas. 
                     Puedes agregar una nueva caja usando el botón de arriba.
                   </p>

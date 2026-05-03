@@ -3,7 +3,7 @@
  * Centraliza todas las llamadas a la API en una sola función
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 import { InventarioService } from '@/services/inventario.service';
 import { TarimaResumenService } from '@/services/tarimas.resumen.service';
 import { reportesService } from '@/services/reportes.service';
@@ -18,6 +18,7 @@ import type { TarimaEvolucionDTO } from '@/types/Tarimas/tarima.resumen.types';
 import type { AnalyticsData, AnalyticsFilters } from '@/types/Inventario/reportes.types';
 import { TarimaServiceError } from '@/services/tarimas.service';
 import { useInventarioEvents } from '@/utils/inventario-events';
+import { logger, logError } from '@/utils/logger';
 
 /**
  * Interface para los filtros de tarimas resumen
@@ -37,7 +38,6 @@ export interface TarimasResumenFilters {
 export interface InventarioUnificadoState {
   // Datos principales de inventario
   datos: InventarioTipoDTO[];
-  datosFiltrados: InventarioTipoDTO[];
   indicadores: IndicadoresInventarioDTO | null;
   opcionesFiltros: OpcionesFiltrosInventario;
   
@@ -69,7 +69,6 @@ export const useInventarioUnificado = () => {
   // Estados principales
   const [state, setState] = useState<InventarioUnificadoState>({
     datos: [],
-    datosFiltrados: [],
     indicadores: null,
     opcionesFiltros: {
       estatuses: [],
@@ -124,7 +123,7 @@ export const useInventarioUnificado = () => {
       ? error.message 
       : `Error en ${context}`;
     updateState({ error: errorMessage });
-    console.error(`Error en useInventarioUnificado - ${context}:`, error);
+    logError(`useInventarioUnificado - ${context}`, error);
   }, [updateState]);
 
   /**
@@ -136,21 +135,19 @@ export const useInventarioUnificado = () => {
     let tarimasNoAsignadas = 0;
     let pesoTotalSinAsignar = 0;
 
-    // Agrupar por tarima para evitar duplicados
+    // Construir índice de peso por código en una sola pasada O(n)
+    const pesoPorCodigo = new Map<string, number>();
     const tarimasUnicas = new Map<string, InventarioTipoDTO>();
-    
+
     datosInventario.forEach(item => {
+      pesoPorCodigo.set(item.codigo, (pesoPorCodigo.get(item.codigo) ?? 0) + item.pesoTotalPorTipo);
       if (!tarimasUnicas.has(item.codigo)) {
         tarimasUnicas.set(item.codigo, item);
       }
     });
 
     tarimasUnicas.forEach((item) => {
-      // Sumar peso de todas las clasificaciones de la tarima
-      const pesoTarima = datosInventario
-        .filter(d => d.codigo === item.codigo)
-        .reduce((total, d) => total + d.pesoTotalPorTipo, 0);
-      
+      const pesoTarima = pesoPorCodigo.get(item.codigo) ?? 0;
       pesoTotalInventario += pesoTarima;
 
       // Verificar si la tarima está asignada
@@ -215,42 +212,26 @@ export const useInventarioUnificado = () => {
   }, [updateState, handleError]);
 
   /**
-   * Carga todos los datos de inventario de forma unificada
+   * Carga todos los datos de inventario de forma unificada.
+   * El filtrado de UI se aplica como estado derivado (useMemo) y no requiere recarga.
    */
   const cargarTodosLosDatos = useCallback(async () => {
     try {
       updateState({ isLoading: true, error: null });
 
-      // 1. Cargar datos principales de inventario
-      const datosInventario = await InventarioService.obtenerDatosInventario();
-      
-      // 2. Procesar datos localmente
+      // Cargar datos principales y evolución en paralelo (son independientes)
+      const [datosInventario] = await Promise.all([
+        InventarioService.obtenerDatosInventario(),
+        cargarDatosEvolucion(filtrosTarimas)
+      ]);
+
+      // Procesar datos localmente
       const indicadoresData = calcularIndicadoresDesdeDatos(datosInventario);
       const opcionesFiltrosData = obtenerValoresFiltrosDesdeDatos(datosInventario);
-
-      // 3. Cargar datos de evolución temporal con filtros actuales
-      await cargarDatosEvolucion(filtrosTarimas);
-
-      // 4. Cargar datos de analytics
       const analyticsData = reportesService.generarDatosPrueba();
 
-      // 5. Aplicar filtros a los datos
-      const datosFiltrados = datosInventario.filter(item => {
-        const cumpleBusqueda = filtros.busqueda === '' || 
-          item.codigo.toLowerCase().includes(filtros.busqueda.toLowerCase()) ||
-          item.lote.toLowerCase().includes(filtros.busqueda.toLowerCase()) ||
-          item.tipo.toLowerCase().includes(filtros.busqueda.toLowerCase());
-          
-        const cumpleEstatus = filtros.estatus === '' || item.estatus === filtros.estatus;
-        const cumpleCliente = filtros.cliente === '' || item.cliente === filtros.cliente;
-        
-        return cumpleBusqueda && cumpleEstatus && cumpleCliente;
-      });
-
-      // 6. Actualizar estado con todos los datos
       updateState({
         datos: datosInventario,
-        datosFiltrados,
         indicadores: indicadoresData,
         opcionesFiltros: opcionesFiltrosData,
         analyticsData,
@@ -265,7 +246,6 @@ export const useInventarioUnificado = () => {
     calcularIndicadoresDesdeDatos,
     obtenerValoresFiltrosDesdeDatos,
     cargarDatosEvolucion,
-    filtros,
     updateState,
     handleError
   ]);
@@ -304,6 +284,22 @@ export const useInventarioUnificado = () => {
       cliente: ''
     });
   }, []);
+
+  /**
+   * Estado derivado: filtra los datos según los criterios de UI.
+   * No dispara llamadas a la API, solo re-filtra los datos en memoria.
+   */
+  const datosFiltrados = useMemo(() => {
+    return state.datos.filter(item => {
+      const cumpleBusqueda = filtros.busqueda === '' ||
+        item.codigo.toLowerCase().includes(filtros.busqueda.toLowerCase()) ||
+        item.lote.toLowerCase().includes(filtros.busqueda.toLowerCase()) ||
+        item.tipo.toLowerCase().includes(filtros.busqueda.toLowerCase());
+      const cumpleEstatus = filtros.estatus === '' || item.estatus === filtros.estatus;
+      const cumpleCliente = filtros.cliente === '' || item.cliente === filtros.cliente;
+      return cumpleBusqueda && cumpleEstatus && cumpleCliente;
+    });
+  }, [state.datos, filtros.busqueda, filtros.estatus, filtros.cliente]);
 
   /**
    * Actualiza los filtros de tarimas
@@ -420,12 +416,10 @@ export const useInventarioUnificado = () => {
   }, [calcularIndicadoresDesdeDatos, emitTarimaUnassigned]);
 
   /**
-   * Obtiene los datos de evolución según el filtro actual
+   * Estado derivado: selecciona la serie de evolución según el agrupado activo.
    */
-  const getEvolucionActual = useCallback(() => {
+  const evolucionActual = useMemo(() => {
     switch (filtrosTarimas.agruparPor) {
-      case 'dia':
-        return state.evolucionDiaria;
       case 'semana':
         return state.evolucionSemanal;
       case 'mes':
@@ -436,92 +430,73 @@ export const useInventarioUnificado = () => {
   }, [filtrosTarimas.agruparPor, state.evolucionDiaria, state.evolucionSemanal, state.evolucionMensual]);
 
   /**
-   * Formatea los datos para gráficos
+   * Estado derivado: datos formateados para gráficos.
+   * Se recalcula solo cuando cambian los datos de origen o los filtros relevantes.
    */
-  const datosFormateados = useCallback(() => {
-    const evolucionActual = getEvolucionActual();
-    
-    // Procesar datos de evolución temporal por tipos específicos
-    const procesarEvolucionTemporal = () => {
-      const tiposEspecificos = ['XL', 'L', 'M', 'S'];
-      
-      return evolucionActual.map(item => {
-        const datosProcesados: any = {
-          fecha: item.fecha,
-          fechaFormateada: new Date(item.fecha).toLocaleDateString('es-MX', {
-            month: 'short',
-            day: 'numeric'
-          })
-        };
+  const datosFormateados = useMemo(() => {
+    const tiposEspecificos = ['XL', 'L', 'M', 'S'];
 
-        // Agregar datos por tipo según la métrica seleccionada
-        tiposEspecificos.forEach(tipo => {
-          if (filtrosTarimas.metricaEvolucion === 'peso') {
-            datosProcesados[tipo] = item.pesoPorTipo[tipo] || 0;
-          } else {
-            datosProcesados[tipo] = item.tarimasPorTipo[tipo] || 0;
-          }
-        });
-
-        return datosProcesados;
+    const evolucionTemporal = evolucionActual.map(item => {
+      const datosProcesados: any = {
+        fecha: item.fecha,
+        fechaFormateada: new Date(item.fecha).toLocaleDateString('es-MX', {
+          month: 'short',
+          day: 'numeric'
+        })
+      };
+      tiposEspecificos.forEach(tipo => {
+        datosProcesados[tipo] = filtrosTarimas.metricaEvolucion === 'peso'
+          ? (item.pesoPorTipo[tipo] || 0)
+          : (item.tarimasPorTipo[tipo] || 0);
       });
-    };
+      return datosProcesados;
+    });
 
-    // Procesar datos de distribución por tipos
-    const procesarDistribucionTipos = () => {
-      if (!state.datos || state.datos.length === 0) {
-        return { distribucionTipos: [] };
-      }
-
-      const pesosPorTipo: Record<string, number> = {};
-      let pesoTotal = 0;
-
-      state.datos.forEach(item => {
-        const tipo = item.tipo || 'Sin Tipo';
-        const peso = item.pesoTotalPorTipo || 0;
-        
-        if (peso > 0) {
-          pesosPorTipo[tipo] = (pesosPorTipo[tipo] || 0) + peso;
-          pesoTotal += peso;
-        }
-      });
-
-      if (pesoTotal === 0) {
-        return { distribucionTipos: [] };
-      }
-
+    if (!state.datos || state.datos.length === 0) {
       return {
-        distribucionTipos: Object.entries(pesosPorTipo)
+        evolucionTemporal,
+        metricaEvolucion: filtrosTarimas.metricaEvolucion,
+        periodo: filtrosTarimas.periodo,
+        agruparPor: filtrosTarimas.agruparPor,
+        distribucionTipos: []
+      };
+    }
+
+    const pesosPorTipo: Record<string, number> = {};
+    let pesoTotal = 0;
+
+    state.datos.forEach(item => {
+      const tipo = item.tipo || 'Sin Tipo';
+      const peso = item.pesoTotalPorTipo || 0;
+      if (peso > 0) {
+        pesosPorTipo[tipo] = (pesosPorTipo[tipo] || 0) + peso;
+        pesoTotal += peso;
+      }
+    });
+
+    const orden = { 'XL': 0, 'L': 1, 'M': 2, 'S': 3 } as Record<string, number>;
+    const distribucionTipos = pesoTotal === 0
+      ? []
+      : Object.entries(pesosPorTipo)
           .sort(([a], [b]) => {
-            const orden = { 'XL': 0, 'L': 1, 'M': 2, 'S': 3 };
-            const ordenA = orden[a as keyof typeof orden] ?? 999;
-            const ordenB = orden[b as keyof typeof orden] ?? 999;
-            
-            if (ordenA !== 999 || ordenB !== 999) {
-              return ordenA - ordenB;
-            }
-            
-            return a.localeCompare(b);
+            const oa = orden[a] ?? 999;
+            const ob = orden[b] ?? 999;
+            return (oa !== 999 || ob !== 999) ? oa - ob : a.localeCompare(b);
           })
           .map(([tipo, peso]) => ({
             tipo,
-            cantidad: peso, // Cambiado de 'peso' a 'cantidad' para compatibilidad con el gráfico
-            porcentaje: pesoTotal > 0 ? (peso / pesoTotal) * 100 : 0
-          }))
-      };
-    };
-    
+            cantidad: peso,
+            porcentaje: (peso / pesoTotal) * 100
+          }));
+
     return {
-      // Datos para gráfico de evolución temporal
-      evolucionTemporal: procesarEvolucionTemporal(),
+      evolucionTemporal,
       metricaEvolucion: filtrosTarimas.metricaEvolucion,
       periodo: filtrosTarimas.periodo,
       agruparPor: filtrosTarimas.agruparPor,
-      
-      // Datos para gráfico de distribución por tipos
-      ...procesarDistribucionTipos()
+      distribucionTipos
     };
-  }, [state.datos, getEvolucionActual, filtrosTarimas.metricaEvolucion]);
+  }, [state.datos, evolucionActual, filtrosTarimas.metricaEvolucion, filtrosTarimas.periodo, filtrosTarimas.agruparPor]);
 
   // Carga inicial de datos
   useEffect(() => {
@@ -542,8 +517,8 @@ export const useInventarioUnificado = () => {
   useEffect(() => {
     const unsubscribeCacheInvalidated = subscribe('cache-invalidated', (event) => {
       const { source } = event.detail;
-      console.log(`[useInventarioUnificado] Cache invalidado por: ${source}`);
-      
+      logger.debug('[useInventarioUnificado] Cache invalidado por:', source);
+
       if (!source.includes('useInventarioUnificado')) {
         cargarTodosLosDatos();
       }
@@ -551,7 +526,7 @@ export const useInventarioUnificado = () => {
 
     const unsubscribeDataUpdated = subscribe('data-updated', (event) => {
       const { source } = event.detail;
-      console.log(`[useInventarioUnificado] Datos actualizados por: ${source}`);
+      logger.debug('[useInventarioUnificado] Datos actualizados por:', source);
       
       if (!source.includes('useInventarioUnificado')) {
         cargarTodosLosDatos();
@@ -565,18 +540,18 @@ export const useInventarioUnificado = () => {
   }, [subscribe, cargarTodosLosDatos]);
 
   return {
-    // Datos principales
-    datos: state.datosFiltrados,
+    // Datos principales (filtrado derivado, sin llamada API)
+    datos: datosFiltrados,
     indicadores: state.indicadores,
     opcionesFiltros: state.opcionesFiltros,
-    
-    // Datos de evolución temporal
-    evolucionActual: getEvolucionActual(),
-    datosFormateados: datosFormateados(),
-    
+
+    // Datos de evolución temporal y gráficos (derivados, cacheados)
+    evolucionActual,
+    datosFormateados,
+
     // Datos de analytics
     analyticsData: state.analyticsData,
-    
+
     // Filtros
     filtros,
     filtrosTarimas,
@@ -585,26 +560,26 @@ export const useInventarioUnificado = () => {
     limpiarFiltros,
     actualizarFiltrosTarimas,
     actualizarFiltrosAnalytics,
-    
+
     // Estados
     isLoading: state.isLoading,
     error: state.error,
     isRefreshing: state.isRefreshing,
-    
+
     // Modal de detalles
     selectedTarima: state.selectedTarima,
     isDetailModalOpen: state.isDetailModalOpen,
     abrirDetalleTarima,
     cerrarDetalleTarima,
-    
+
     // Acciones
     refrescar,
     actualizarTarimasAsignadas,
     actualizarTarimasDesasignadas,
-    
+
     // Computed values
-    hayDatos: state.datosFiltrados.length > 0,
-    totalRegistros: state.datosFiltrados.length,
+    hayDatos: datosFiltrados.length > 0,
+    totalRegistros: datosFiltrados.length,
     hayFiltrosActivos: Object.values(filtros).some(filtro => filtro !== '')
   };
 };

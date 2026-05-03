@@ -252,6 +252,14 @@ export const useReportesEspecificos = () => {
     }
   }, []);
 
+  /**
+   * Limpia el estado de feedback (éxito/error) sin cerrar el modal
+   */
+  const limpiarFeedback = useCallback(() => {
+    setReporteGenerado(false);
+    setError(null);
+  }, []);
+
   return {
     // Estados
     estadoModal,
@@ -266,6 +274,7 @@ export const useReportesEspecificos = () => {
     actualizarConfiguracion,
     cargarOpcionesFiltros,
     generarReporte,
-    obtenerVistaPrevia
+    obtenerVistaPrevia,
+    limpiarFeedback
   };
 };

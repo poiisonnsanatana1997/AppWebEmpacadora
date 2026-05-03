@@ -44,13 +44,13 @@ interface IndicatorsProps {
 // ============================================
 const COLOR_SCHEMES = {
   total: {
-    icon: 'text-gray-600'
+    icon: 'text-muted-foreground'
   },
   pending: {
     icon: 'text-orange-600'
   },
   inProgress: {
-    icon: 'text-blue-600'
+    icon: 'text-primary'
   },
   completed: {
     icon: 'text-green-600'
@@ -92,9 +92,9 @@ const IndicatorCard = ({
     <div
       className={cn(
         "flex items-center gap-3 p-3 rounded-md transition-all",
-        "bg-white border border-gray-200",
-        isClickable && "cursor-pointer hover:border-gray-300 hover:shadow-sm",
-        isActive && "border-gray-400 bg-gray-50",
+        "bg-white border border-border",
+        isClickable && "cursor-pointer hover:border-border hover:shadow-sm",
+        isActive && "border-primary bg-muted",
         "group"
       )}
       onClick={onClick}
@@ -125,12 +125,12 @@ const IndicatorCard = ({
       {/* Contenido */}
       <div className="flex flex-col gap-0.5 flex-1 min-w-0">
         <span
-          className="text-xl font-semibold text-gray-900 leading-tight"
+          className="text-xl font-semibold text-foreground leading-tight"
           aria-live="polite"
         >
           {loading ? (
             <>
-              <Loader2 className="h-4 w-4 animate-spin text-gray-400 inline" />
+              <Loader2 className="h-4 w-4 animate-spin text-muted-foreground inline" />
               <span className="sr-only">Cargando {label}</span>
             </>
           ) : (
@@ -140,7 +140,7 @@ const IndicatorCard = ({
             </>
           )}
         </span>
-        <span className="text-xs font-medium text-gray-500">
+        <span className="text-xs font-medium text-muted-foreground">
           {label}
         </span>
       </div>

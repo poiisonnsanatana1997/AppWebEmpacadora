@@ -27,16 +27,16 @@ export const SituacionFiscalViewer: React.FC<SituacionFiscalViewerProps> = ({
   if (!situacionFiscal) {
     if (compact) {
       return (
-        <div className="flex items-center justify-center p-2 border border-dashed border-gray-300 rounded-md bg-gray-50">
-          <FileText className="h-4 w-4 text-gray-400" />
+        <div className="flex items-center justify-center p-2 border border-dashed border-border rounded-md bg-muted">
+          <FileText className="h-4 w-4 text-muted-foreground" />
         </div>
       );
     }
     return (
-      <div className="flex items-center justify-center p-4 border border-dashed border-gray-300 rounded-md bg-gray-50">
+      <div className="flex items-center justify-center p-4 border border-dashed border-border rounded-md bg-muted">
         <div className="text-center">
-          <FileText className="h-8 w-8 text-gray-400 mx-auto mb-2" />
-          <p className="text-sm text-gray-500">No hay archivo de situación fiscal</p>
+          <FileText className="h-8 w-8 text-muted-foreground mx-auto mb-2" />
+          <p className="text-sm text-muted-foreground">No hay archivo de situación fiscal</p>
         </div>
       </div>
     );
@@ -74,9 +74,9 @@ export const SituacionFiscalViewer: React.FC<SituacionFiscalViewerProps> = ({
       case 'pdf':
         return <FileText className="h-4 w-4 text-red-500" />;
       case 'document':
-        return <FileText className="h-4 w-4 text-blue-600" />;
+        return <FileText className="h-4 w-4 text-primary" />;
       default:
-        return <FileText className="h-4 w-4 text-gray-400" />;
+        return <FileText className="h-4 w-4 text-muted-foreground" />;
     }
   };
 
@@ -94,20 +94,20 @@ export const SituacionFiscalViewer: React.FC<SituacionFiscalViewerProps> = ({
     }
     
     return (
-      <div className="flex items-center justify-center p-8 border border-gray-200 rounded-md bg-gray-50">
+      <div className="flex items-center justify-center p-8 border border-border rounded-md bg-muted">
         <div className="text-center">
           {fileType === 'pdf' ? (
             <FileText className="h-12 w-12 text-red-500 mx-auto" />
           ) : fileType === 'document' ? (
-            <FileText className="h-12 w-12 text-blue-600 mx-auto" />
+            <FileText className="h-12 w-12 text-primary mx-auto" />
           ) : (
-            <FileText className="h-12 w-12 text-gray-400 mx-auto" />
+            <FileText className="h-12 w-12 text-muted-foreground mx-auto" />
           )}
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="mt-2 text-sm text-muted-foreground">
             {fileType === 'pdf' ? 'Documento PDF' : 
              fileType === 'document' ? 'Documento Word' : 'Archivo'}
           </p>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-muted-foreground mt-1">
             Usa el botón de descarga para ver el archivo
           </p>
         </div>
@@ -118,7 +118,7 @@ export const SituacionFiscalViewer: React.FC<SituacionFiscalViewerProps> = ({
   // Versión compacta para tabla
   if (compact) {
     return (
-      <div className="flex items-center gap-2 p-2 border border-gray-200 rounded-md bg-white">
+      <div className="flex items-center gap-2 p-2 border border-border rounded-md bg-white">
         {renderFileIcon()}
         <div className="flex items-center gap-1">
           <Dialog open={isViewerOpen} onOpenChange={setIsViewerOpen}>
@@ -147,9 +147,9 @@ export const SituacionFiscalViewer: React.FC<SituacionFiscalViewerProps> = ({
 
   // Versión completa
   return (
-    <div className="border border-gray-200 rounded-md p-4 bg-white">
+    <div className="border border-border rounded-md p-4 bg-white">
       <div className="flex items-center justify-between mb-3">
-        <h4 className="text-sm font-medium text-gray-700">Situación Fiscal</h4>
+        <h4 className="text-sm font-medium text-foreground">Situación Fiscal</h4>
         <div className="flex items-center gap-2">
           <Dialog open={isViewerOpen} onOpenChange={setIsViewerOpen}>
             <DialogTrigger asChild>
@@ -181,21 +181,21 @@ export const SituacionFiscalViewer: React.FC<SituacionFiscalViewerProps> = ({
         </div>
       </div>
       
-      <div className="flex items-center gap-3 p-3 bg-gray-50 rounded-md">
+      <div className="flex items-center gap-3 p-3 bg-muted rounded-md">
         {fileType === 'pdf' ? (
           <FileText className="h-8 w-8 text-red-500" />
         ) : fileType === 'document' ? (
-          <FileText className="h-8 w-8 text-blue-600" />
+          <FileText className="h-8 w-8 text-primary" />
         ) : fileType === 'image' ? (
           <FileImage className="h-8 w-8 text-blue-500" />
         ) : (
-          <FileText className="h-8 w-8 text-gray-400" />
+          <FileText className="h-8 w-8 text-muted-foreground" />
         )}
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-medium text-gray-900 truncate">
+          <p className="text-sm font-medium text-foreground truncate">
             {fileName}
           </p>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             {fileType === 'image' ? 'Imagen' : 
              fileType === 'pdf' ? 'Documento PDF' : 
              fileType === 'document' ? 'Documento Word' : 'Archivo'}

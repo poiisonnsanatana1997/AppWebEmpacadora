@@ -44,25 +44,25 @@ export const CajasForm: React.FC<CajasFormProps> = ({
 
   if (disabled) {
     return (
-      <div className="mb-4 md:mb-6 bg-gradient-to-r from-gray-50 to-gray-100 border border-gray-200 rounded-lg md:rounded-xl p-4 md:p-6">
+      <div className="mb-4 md:mb-6 bg-gradient-to-r from-gray-50 to-gray-100 border border-border rounded-lg md:rounded-xl p-4 md:p-6">
         <div className="flex flex-col sm:flex-row sm:items-center gap-3 mb-3 md:mb-4">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-gray-200 rounded-lg">
-              <Package className="h-4 w-4 md:h-5 md:w-5 text-gray-500" />
+            <div className="p-2 bg-muted rounded-lg">
+              <Package className="h-4 w-4 md:h-5 md:w-5 text-muted-foreground" />
             </div>
             <div>
-              <h3 className="text-base md:text-lg font-semibold text-gray-700">Registro de Cajas</h3>
-              <p className="text-xs md:text-sm text-gray-500 hidden sm:block">Sistema de clasificación</p>
+              <h3 className="text-base md:text-lg font-semibold text-foreground">Registro de Cajas</h3>
+              <p className="text-xs md:text-sm text-muted-foreground hidden sm:block">Sistema de clasificación</p>
             </div>
           </div>
           <div className="sm:ml-auto">
-            <div className="px-3 py-1 bg-gray-200 text-gray-600 text-xs font-medium rounded-full">
+            <div className="px-3 py-1 bg-muted text-muted-foreground text-xs font-medium rounded-full">
               Deshabilitado
             </div>
           </div>
         </div>
-        <div className="bg-white/50 border border-gray-200 rounded-lg p-3 md:p-4">
-          <div className="flex items-start sm:items-center gap-2 text-gray-600">
+        <div className="bg-white/50 border border-border rounded-lg p-4">
+          <div className="flex items-start sm:items-center gap-2 text-muted-foreground">
             <Info className="h-4 w-4 mt-0.5 sm:mt-0 flex-shrink-0" />
             <span className="text-xs md:text-sm">Clasificación finalizada - No se pueden registrar más cajas</span>
           </div>
@@ -91,13 +91,13 @@ export const CajasForm: React.FC<CajasFormProps> = ({
       </div>
 
       {/* Contenido del formulario responsivo */}
-      <div className="bg-white border border-gray-200 rounded-b-lg shadow-sm">
-        <div className="p-3 md:p-4">
+      <div className="bg-white border border-border rounded-b-lg shadow-sm">
+        <div className="p-4">
           <Form {...form}>
-            <form onSubmit={onSubmit} className="space-y-3 md:space-y-4">
+            <form onSubmit={onSubmit} className="space-y-4">
               {/* Selección de tipo responsiva */}
               <div>
-                <FormLabel className="text-xs font-semibold text-gray-600 mb-2 block uppercase tracking-wide">
+                <FormLabel className="text-xs font-semibold text-muted-foreground mb-2 block uppercase tracking-wide">
                   Tipo de Caja
                 </FormLabel>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -113,14 +113,14 @@ export const CajasForm: React.FC<CajasFormProps> = ({
                               type="button"
                               className={`relative p-2 md:p-3 rounded-lg border transition-all duration-200 w-full ${
                                 field.value === tipo.value
-                                  ? `bg-gradient-to-r ${tipo.color} border-gray-300 shadow-md scale-105`
+                                  ? `bg-gradient-to-r ${tipo.color} border-border shadow-md scale-105`
                                   : `${tipo.bgColor} ${tipo.borderColor} hover:shadow-sm hover:scale-102`
                               }`}
                               onClick={() => handleTipoSelection(tipo.value as 'XL' | 'L' | 'M' | 'S')}
                             >
                               <div className="text-center">
                                 <div className={`text-base md:text-lg font-bold ${
-                                  field.value === tipo.value ? 'text-white' : 'text-gray-700'
+                                  field.value === tipo.value ? 'text-white' : 'text-foreground'
                                 }`}>
                                   {tipo.label}
                                 </div>
@@ -138,12 +138,12 @@ export const CajasForm: React.FC<CajasFormProps> = ({
               </div>
               
               {/* Control de cantidad responsivo */}
-              <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+              <div className="bg-muted rounded-lg p-4 border border-border">
                 <div className="flex items-center justify-between mb-2">
-                  <FormLabel className="text-xs font-semibold text-gray-700 uppercase tracking-wide">
+                  <FormLabel className="text-xs font-semibold text-foreground uppercase tracking-wide">
                     Cantidad
                   </FormLabel>
-                  <TrendingUp className="h-3 w-3 text-gray-500" />
+                  <TrendingUp className="h-3 w-3 text-muted-foreground" />
                 </div>
                 <div className="flex justify-center">
                   <div className="w-full max-w-xs">
@@ -188,10 +188,10 @@ export const CajasForm: React.FC<CajasFormProps> = ({
 
       {/* Resumen móvil/tablet */}
       <div className="lg:hidden mt-3">
-        <div className="bg-gradient-to-r from-gray-100 to-gray-200 rounded-lg p-3 border border-gray-300">
+        <div className="bg-muted rounded-lg p-4 border border-border">
           <div className="flex items-center gap-2 mb-2">
-            <Package className="h-4 w-4 text-gray-600" />
-            <span className="text-xs font-semibold text-gray-700 uppercase tracking-wide">Resumen</span>
+            <Package className="h-4 w-4 text-muted-foreground" />
+            <span className="text-xs font-semibold text-foreground uppercase tracking-wide">Resumen</span>
           </div>
           <ResumenCajas resumen={resumen} loading={loadingResumen} />
         </div>

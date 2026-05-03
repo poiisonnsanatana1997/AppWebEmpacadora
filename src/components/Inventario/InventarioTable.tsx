@@ -18,8 +18,8 @@ import {
 
 // Componentes de UI
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
+import { TipoBadge, EstatusTarimaBadge, EstadoPedidoBadge } from '@/components/ui/status-badges';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
   Tooltip,
@@ -32,7 +32,6 @@ import {
 import { ChevronDown, ChevronUp, ChevronsUpDown, Eye, Hash, Package, Scale, User, Building, Calendar, Link, Users, Unlink, Loader2 } from 'lucide-react';
 
 // Utilidades y tipos
-import styled from 'styled-components';
 import { format } from 'date-fns';
 import clsx from 'clsx';
 import type { InventarioTipoDTO } from '@/types/Inventario/inventario.types';
@@ -43,31 +42,20 @@ import { useTarimaSeleccion } from '@/hooks/Inventario/useTarimaSeleccion';
 import { ClientesDisponiblesModal } from './ClientesDisponiblesModal';
 import { ModalDesasignacion } from './ModalDesasignacion';
 
-// Componentes Estilizados
+// Componentes de celda de selección (Tailwind)
 // ============================================
 
-const SelectionCell = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0.75rem;
-  transition: background-color 0.2s ease;
-  
-  &:hover {
-    background-color: rgba(59, 130, 246, 0.05);
-  }
-`;
+const SelectionCell = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex items-center justify-center p-3 transition-colors duration-200 hover:bg-primary/100/5">
+    {children}
+  </div>
+);
 
-const SelectionHeader = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem 0.75rem;
-  background: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
-  font-weight: 600;
-  color: #374151;
-`;
+const SelectionHeader = ({ children }: { children: React.ReactNode }) => (
+  <div className="flex items-center justify-center px-3 py-4 bg-muted border-b border-border font-semibold text-foreground">
+    {children}
+  </div>
+);
 
 // Hook personalizado para optimización de datos
 // ============================================
@@ -132,7 +120,7 @@ const TableSkeleton = () => {
          <div className="rounded-md border">
        <div className="overflow-x-auto">
          <table className="w-full min-w-[1200px]">
-        <thead className="bg-gray-50">
+        <thead className="bg-muted">
           <tr>
             <th className="px-4 py-3 text-left">
               <Skeleton className="h-6 w-16" />
@@ -165,7 +153,7 @@ const TableSkeleton = () => {
         </thead>
         <tbody className="divide-y divide-gray-200">
           {Array.from({ length: 8 }).map((_, index) => (
-            <tr key={index} className="hover:bg-gray-50">
+            <tr key={index} className="hover:bg-muted">
               <td className="px-4 py-3">
                 <Skeleton className="h-4 w-12" />
               </td>
@@ -313,53 +301,52 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
   const algunasSeleccionadas = tarimasSeleccionadasEnPagina.length > 0 && 
     tarimasSeleccionadasEnPagina.length < tarimasElegiblesEnPagina.length;
 
-  // Definición de columnas optimizada con memoización
-  const columns = React.useMemo<ColumnDef<any>[]>(() => [
-    {
-      id: 'select',
-      header: () => {
-        if (!modoOperacion) return null;
-        
-        return (
-          <SelectionHeader>
-            <div className="flex flex-col items-center gap-1">
-              <Checkbox
-                checked={todasSeleccionadas}
-                onChange={() => {
-                  if (todasSeleccionadas) {
-                    deseleccionarTodas();
-                  } else {
-                    seleccionarTodas(tarimasElegiblesEnPagina, modoOperacion);
-                  }
-                }}
-                aria-label={`Seleccionar todas las tarimas para ${modoOperacion}`}
-              />
-            </div>
-          </SelectionHeader>
-        );
-      },
-      cell: ({ row }) => {
-        if (!modoOperacion) return null;
-        
-        const tarima = row.original;
-        const isElegible = esElegibleParaModo(tarima, modoOperacion);
-        const isSelected = tarimasSeleccionadas.some(t => t.codigo === tarima.codigo);
-        
-        return (
-          <SelectionCell>
+  // Columna de selección: depende del modo de operación y selección actual
+  const selectColumn = React.useMemo<ColumnDef<any>>(() => ({
+    id: 'select',
+    header: () => {
+      if (!modoOperacion) return null;
+      return (
+        <SelectionHeader>
+          <div className="flex flex-col items-center gap-1">
             <Checkbox
-              checked={isSelected}
-              onChange={() => toggleTarimaSeleccion(tarima, modoOperacion)}
-              disabled={!isElegible}
-              aria-label={`Seleccionar tarima ${tarima.codigo} para ${modoOperacion}`}
+              checked={todasSeleccionadas}
+              onChange={() => {
+                if (todasSeleccionadas) {
+                  deseleccionarTodas();
+                } else {
+                  seleccionarTodas(tarimasElegiblesEnPagina, modoOperacion);
+                }
+              }}
+              aria-label={`Seleccionar todas las tarimas para ${modoOperacion}`}
             />
-          </SelectionCell>
-        );
-      },
-      enableSorting: false,
-      enableHiding: false,
-      size: 40,
+          </div>
+        </SelectionHeader>
+      );
     },
+    cell: ({ row }) => {
+      if (!modoOperacion) return null;
+      const tarima = row.original;
+      const isElegible = esElegibleParaModo(tarima, modoOperacion);
+      const isSelected = tarimasSeleccionadas.some(t => t.codigo === tarima.codigo);
+      return (
+        <SelectionCell>
+          <Checkbox
+            checked={isSelected}
+            onChange={() => toggleTarimaSeleccion(tarima, modoOperacion)}
+            disabled={!isElegible}
+            aria-label={`Seleccionar tarima ${tarima.codigo} para ${modoOperacion}`}
+          />
+        </SelectionCell>
+      );
+    },
+    enableSorting: false,
+    enableHiding: false,
+    size: 40,
+  }), [modoOperacion, todasSeleccionadas, deseleccionarTodas, seleccionarTodas, tarimasElegiblesEnPagina, tarimasSeleccionadas, esElegibleParaModo, toggleTarimaSeleccion]);
+
+  // Columnas estáticas: no cambian con el modo de operación
+  const staticColumns = React.useMemo<ColumnDef<any>[]>(() => [
     {
       accessorKey: 'codigo',
       size: 15,
@@ -370,7 +357,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-6 sm:h-8 px-1 sm:px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100 text-xs sm:text-sm"
+              className="font-semibold h-6 sm:h-8 px-1 sm:px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted text-xs sm:text-sm"
             >
               Código
               {column.getIsSorted() === "asc" ? (
@@ -408,7 +395,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               UPC
               {column.getIsSorted() === "asc" ? (
@@ -449,7 +436,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Lote
               {column.getIsSorted() === "asc" ? (
@@ -471,7 +458,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
         );
       },
       cell: ({ row }) => (
-        <span className="font-mono text-xs bg-gray-100 px-2 py-1 rounded">
+        <span className="font-mono text-xs bg-muted px-2 py-1 rounded">
           {row.original.lote}
         </span>
       ),
@@ -487,7 +474,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Estatus
               {column.getIsSorted() === "asc" ? (
@@ -513,18 +500,9 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
           </div>
         );
       },
-      cell: ({ row }) => {
-        const estatus = row.original.estatus;
-        return (
-          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-            estatus === 'COMPLETA' ? 'bg-green-100 text-green-800' :
-            estatus === 'PARCIAL' ? 'bg-yellow-100 text-yellow-800' :
-            'bg-gray-100 text-gray-800'
-          }`}>
-            {estatus}
-          </span>
-        );
-      },
+      cell: ({ row }) => (
+        <EstatusTarimaBadge estatus={row.original.estatus} />
+      ),
       filterFn: (row, id, value) => {
         if (value === "all") return true;
         return row.getValue(id) === value;
@@ -540,7 +518,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Tipo
               {column.getIsSorted() === "asc" ? (
@@ -569,15 +547,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
         );
       },
       cell: ({ row }) => (
-        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-          row.original.tipo === 'XL' ? 'bg-purple-100 text-purple-800' :
-          row.original.tipo === 'L' ? 'bg-blue-100 text-blue-800' :
-          row.original.tipo === 'M' ? 'bg-green-100 text-green-800' :
-          row.original.tipo === 'S' ? 'bg-orange-100 text-orange-800' :
-          'bg-red-100 text-red-800'
-        }`}>
-          {row.original.tipo}
-        </span>
+        <TipoBadge tipo={row.original.tipo} />
       ),
       filterFn: (row, id, value) => {
         if (value === "all") return true;
@@ -594,7 +564,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Pedido
               {column.getIsSorted() === "asc" ? (
@@ -623,26 +593,18 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
            return (
              <div className="flex flex-col gap-1">
                <div className="flex items-center gap-2">
-                 <span className="text-xs font-medium text-blue-600">
+                 <span className="text-xs font-medium text-primary">
                    {infoPedidos.cantidad === 1 ? `ID: ${infoPedidos.primerPedido.idPedidoCliente}` : `${infoPedidos.cantidad} pedidos`}
                  </span>
                  {infoPedidos.cantidad === 1 && (
-                   <span className={`inline-flex px-1 py-0.5 text-xs font-semibold rounded-full ${
-                     infoPedidos.primerPedido.estatus === 'Pendiente' ? 'bg-yellow-100 text-yellow-800' :
-                     infoPedidos.primerPedido.estatus === 'En Proceso' ? 'bg-blue-100 text-blue-800' :
-                     infoPedidos.primerPedido.estatus === 'Completada' ? 'bg-green-100 text-green-800' :
-                     infoPedidos.primerPedido.estatus === 'Asignada' ? 'bg-purple-100 text-purple-800' :
-                     'bg-gray-100 text-gray-800'
-                   }`}>
-                     {infoPedidos.primerPedido.estatus}
-                   </span>
+                   <EstadoPedidoBadge estado={infoPedidos.primerPedido.estatus} />
                  )}
                </div>
                <div className="flex flex-col text-xs">
                  {infoPedidos.todosLosPedidos.map((pedido: any, index: number) => (
                    <div key={index} className="flex flex-col">
                      <span className="font-medium">{pedido.nombreCliente}</span>
-                     <span className="text-gray-600">{pedido.nombreSucursal}</span>
+                     <span className="text-muted-foreground">{pedido.nombreSucursal}</span>
                    </div>
                  ))}
                </div>
@@ -651,7 +613,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
          } else {
            return (
              <div className="flex items-center gap-2">
-               <span className="text-xs text-gray-500 italic">Sin asignar</span>
+               <span className="text-xs text-muted-foreground italic">Sin asignar</span>
              </div>
            );
          }
@@ -677,7 +639,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Fecha Registro
               {column.getIsSorted() === "asc" ? (
@@ -711,7 +673,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Peso clasificación
               {column.getIsSorted() === "asc" ? (
@@ -757,7 +719,13 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
         </div>
       ),
     },
-  ], [onVerDetalle, toggleTarimaSeleccion, tarimasSeleccionadas, datosFiltrados, todasSeleccionadas, algunasSeleccionadas, deseleccionarTodas, seleccionarTodas, tarimasElegiblesEnPagina, modoOperacion, esElegibleParaModo]);
+  ], [onVerDetalle]);
+
+  // Combinar columna de selección con columnas estáticas
+  const columns = React.useMemo<ColumnDef<any>[]>(
+    () => [selectColumn, ...staticColumns],
+    [selectColumn, staticColumns]
+  );
 
   // Configuración de la tabla optimizada
   const table = useReactTable({
@@ -797,7 +765,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
       ) : (
         <>
           {/* Barra unificada de modo de operación y selección */}
-          <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3 gap-4 bg-gray-50 border border-gray-200 rounded-t-md">
+          <div className="flex flex-col sm:flex-row items-center justify-between px-4 py-3 gap-4 bg-muted border border-border rounded-t-md">
             {/* Lado izquierdo: Botones de modo y información */}
             <div className="flex items-center gap-4">
               {/* Botones de modo de operación */}
@@ -824,7 +792,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
                   <Button
                     variant="ghost"
                     onClick={() => setModoOperacion(null)}
-                    className="text-sm text-gray-600 hover:text-gray-800"
+                    className="text-sm text-muted-foreground hover:text-foreground"
                     size="sm"
                   >
                     Cancelar
@@ -834,7 +802,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
 
               {/* Información de selección */}
               {modoOperacion && (
-                <div className="text-sm text-gray-600">
+                <div className="text-sm text-muted-foreground">
                   {cantidadTarimasSeleccionadas} de {tarimasElegiblesEnPagina.length} tarimas elegibles seleccionadas
                 </div>
               )}
@@ -875,14 +843,14 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
                   )}
                 </Button>
               ) : modoOperacion ? (
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-muted-foreground">
                   {modoOperacion === 'asignar' 
                     ? 'Selecciona tarimas para asignar' 
                     : 'Selecciona tarimas para desasignar'
                   }
                 </span>
               ) : (
-                <span className="text-sm text-gray-500">
+                <span className="text-sm text-muted-foreground">
                   Selecciona un modo de operación
                 </span>
               )}
@@ -890,14 +858,14 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
           </div>
           
                                 {/* Tabla completa con estructura HTML correcta */}
-           <div className="rounded-md border border-gray-200 overflow-hidden">
+           <div className="rounded-md border border-border overflow-hidden">
              <div className="overflow-x-auto">
                <table className="w-full min-w-[1000px] lg:min-w-[1200px]">
-                 <thead className="bg-gray-50">
+                 <thead className="bg-muted">
                    {table.getHeaderGroups().map((headerGroup) => (
                      <tr key={headerGroup.id}>
                        {headerGroup.headers.map((header) => (
-                         <th key={header.id} className="px-4 py-3 text-left text-sm font-medium text-gray-700 border-b border-gray-200">
+                         <th key={header.id} className="px-4 py-3 text-left text-sm font-medium text-foreground border-b border-border">
                            {header.isPlaceholder
                              ? null
                              : flexRender(
@@ -917,20 +885,20 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
                           className="px-4 py-12 text-center"
                         >
                           <div className="flex flex-col items-center justify-center space-y-4">
-                            <div className="bg-gray-50 rounded-full p-4">
+                            <div className="bg-muted rounded-full p-4">
                               <span className="text-4xl">📦</span>
                             </div>
                             <div className="text-center max-w-2xl">
-                              <h3 className="text-lg font-semibold text-gray-700 mb-2">
+                              <h3 className="text-lg font-semibold text-foreground mb-2">
                                 No se encontraron tarimas
                               </h3>
-                              <p className="text-sm text-gray-500">
+                              <p className="text-sm text-muted-foreground">
                                 {datos.length === 0 
                                   ? "No hay tarimas registradas en el inventario."
                                   : "No hay tarimas que coincidan con los criterios de búsqueda actuales."
                                 }
                               </p>
-                              <p className="text-sm text-gray-500">
+                              <p className="text-sm text-muted-foreground">
                                 Intenta ajustar los filtros o agregar una nueva tarima.
                               </p>
                             </div>
@@ -962,13 +930,13 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
                             className={clsx(
                               "transition-colors duration-200",
                               isSelected 
-                                ? "bg-blue-50 hover:bg-blue-100" 
-                                : "hover:bg-gray-50 bg-white"
+                                ? "bg-blue-50 hover:bg-primary/10" 
+                                : "hover:bg-muted bg-white"
                             )}
                             title={!isElegible ? `Tarima ${tarima.codigo} no es elegible para ${modoOperacion}` : `Tarima ${tarima.codigo} es elegible para ${modoOperacion}`}
                           >
                             {row.getVisibleCells().map((cell) => (
-                              <td key={cell.id} className="px-4 py-3 text-sm text-gray-900">
+                              <td key={cell.id} className="px-4 py-3 text-sm text-foreground">
                                 {flexRender(cell.column.columnDef.cell, cell.getContext())}
                               </td>
                             ))}
@@ -982,7 +950,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
            </div>
 
                                 {/* Controles de paginación */}
-            <div className="flex items-center justify-between px-2 py-3 bg-gray-50 border-t border-gray-200">
+            <div className="flex items-center justify-between px-2 py-3 bg-muted border-t border-border">
               <div className="flex-1 text-sm text-muted-foreground">
                 Mostrando {table.getState().pagination.pageIndex * table.getState().pagination.pageSize + 1} a {Math.min((table.getState().pagination.pageIndex + 1) * table.getState().pagination.pageSize, table.getFilteredRowModel().rows.length)} de {table.getFilteredRowModel().rows.length} registros
                 {cantidadTarimasSeleccionadas > 0 && (
@@ -999,7 +967,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
                     onChange={e => {
                       table.setPageSize(Number(e.target.value))
                     }}
-                    className="h-8 w-16 rounded border border-gray-300 bg-white px-2 text-sm"
+                    className="h-8 w-16 rounded border border-border bg-white px-2 text-sm"
                   >
                     {[10, 20, 30, 40, 50].map(pageSize => (
                       <option key={pageSize} value={pageSize}>

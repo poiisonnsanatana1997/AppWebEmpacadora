@@ -59,7 +59,7 @@ export const SelectorPedidos: React.FC<SelectorPedidosProps> = ({
           <ShoppingCart className="h-4 w-4" />
           Pedido Cliente
         </Label>
-        <div className="flex items-center gap-2 p-3 border rounded-md bg-muted">
+        <div className="flex items-center gap-2 p-4 border rounded-md bg-muted">
           <Loader2 className="h-4 w-4 animate-spin" />
           <span className="text-sm text-muted-foreground">Cargando pedidos...</span>
         </div>
@@ -74,7 +74,7 @@ export const SelectorPedidos: React.FC<SelectorPedidosProps> = ({
           <ShoppingCart className="h-4 w-4" />
           Pedido Cliente
         </Label>
-        <div className="flex items-center gap-2 p-3 border rounded-md bg-destructive/10 border-destructive/20">
+        <div className="flex items-center gap-2 p-4 border rounded-md bg-destructive/10 border-destructive/20">
           <AlertCircle className="h-4 w-4 text-destructive" />
           <span className="text-sm text-destructive">Error al cargar pedidos</span>
         </div>
@@ -89,7 +89,7 @@ export const SelectorPedidos: React.FC<SelectorPedidosProps> = ({
           <ShoppingCart className="h-4 w-4" />
           Pedido Cliente
         </Label>
-        <div className="p-3 border rounded-md bg-muted">
+        <div className="p-4 border rounded-md bg-muted">
           <span className="text-sm text-muted-foreground">Seleccione un tipo primero</span>
         </div>
       </div>

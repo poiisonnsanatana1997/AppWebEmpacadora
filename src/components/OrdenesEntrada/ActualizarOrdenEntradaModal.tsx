@@ -170,7 +170,7 @@ export function ActualizarOrdenEntradaModal({ isOpen, onClose, onSave, orden }: 
             <DialogHeader className="space-y-4">
               <div className="flex items-center justify-between pr-6">
                 <DialogTitle className="flex items-center gap-2">
-                  <Edit3 className="h-5 w-5 text-blue-600" />
+                  <Edit3 className="h-5 w-5 text-primary" />
                   Editar Orden
                 </DialogTitle>
                 <Badge variant="outline" className="flex items-center gap-1">

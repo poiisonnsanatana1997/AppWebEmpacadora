@@ -17,13 +17,13 @@ export function TableHeader({ onNewProductClick }: TableHeaderProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="p-6 border-b border-gray-200 bg-gray-50"
+      className="p-6 border-b border-border bg-muted"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <motion.h2 
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="text-xl font-semibold text-gray-900 flex items-center gap-2"
+          className="text-xl font-semibold text-foreground flex items-center gap-2"
         >
           <Package className="w-6 h-6 text-blue-700" />
           Lista de Productos

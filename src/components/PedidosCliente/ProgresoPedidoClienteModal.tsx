@@ -24,16 +24,13 @@ import {
   FileText
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { pdf } from '@react-pdf/renderer';
-import { saveAs } from 'file-saver';
 import { toast } from 'sonner';
+import { logError } from '@/utils/logger';
 import { usePedidoClienteProgreso } from '@/hooks/PedidosCliente/usePedidoClienteProgreso';
 import { ResumenProgreso } from './ProgresoPedidoCliente/ResumenProgreso';
 import { OrdenesProgreso } from './ProgresoPedidoCliente/OrdenesProgreso';
 import { TarimasAsignadas } from './ProgresoPedidoCliente/TarimasAsignadas';
 import { CalculoDiferencias } from './ProgresoPedidoCliente/CalculoDiferencias';
-import { ReporteProgresoPedidoClientePDF } from '../PDF/ReporteProgresoPedidoClientePDF';
-import { ReporteProgresoPedidoClienteExcelService } from '@/services/reporteProgresoPedidoClienteExcel.service';
 
 interface ProgresoPedidoClienteModalProps {
   isOpen: boolean;
@@ -100,7 +97,6 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
         pie: 'Generado con AgroSmart',
       };
 
-      // Convertir diferencias de array a formato esperado
       const diferenciasArray = diferencias.map(d => ({
         tipo: d.tipo,
         cantidadRequerida: d.cantidadRequerida,
@@ -111,6 +107,12 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
         pesoFaltante: d.pesoFaltante,
         porcentajeCumplimiento: d.porcentajeCumplimiento,
       }));
+
+      const [{ pdf }, { saveAs }, { ReporteProgresoPedidoClientePDF }] = await Promise.all([
+        import('@react-pdf/renderer'),
+        import('file-saver'),
+        import('../PDF/ReporteProgresoPedidoClientePDF'),
+      ]);
 
       const blob = await pdf(
         <ReporteProgresoPedidoClientePDF
@@ -127,7 +129,7 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
 
       toast.success('PDF generado exitosamente', { id: 'export-pdf' });
     } catch (error) {
-      console.error('Error al generar PDF:', error);
+      logError('Error al generar PDF', error);
       toast.error('Error al generar el PDF', { id: 'export-pdf' });
     } finally {
       setExportando(false);
@@ -150,7 +152,6 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
         pie: 'Generado con AgroSmart',
       };
 
-      // Convertir diferencias de array a formato esperado
       const diferenciasArray = diferencias.map(d => ({
         tipo: d.tipo,
         cantidadRequerida: d.cantidadRequerida,
@@ -162,6 +163,7 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
         porcentajeCumplimiento: d.porcentajeCumplimiento,
       }));
 
+      const { ReporteProgresoPedidoClienteExcelService } = await import('@/services/reporteProgresoPedidoClienteExcel.service');
       await ReporteProgresoPedidoClienteExcelService.generarReporte(
         progreso,
         diferenciasArray,
@@ -172,7 +174,7 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
 
       toast.success('Excel generado exitosamente', { id: 'export-excel' });
     } catch (error) {
-      console.error('Error al generar Excel:', error);
+      logError('Error al generar Excel', error);
       toast.error('Error al generar el Excel', { id: 'export-excel' });
     } finally {
       setExportando(false);
@@ -246,8 +248,8 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
     <div className="flex flex-col items-center justify-center py-12 space-y-4">
       <AlertCircle className="h-12 w-12 text-red-500" aria-hidden="true" />
       <div className="text-center space-y-2">
-        <h3 className="text-lg font-semibold text-gray-900">Error al cargar el progreso</h3>
-        <p className="text-sm text-gray-600 max-w-md">{error}</p>
+        <h3 className="text-lg font-semibold text-foreground">Error al cargar el progreso</h3>
+        <p className="text-sm text-muted-foreground max-w-md">{error}</p>
       </div>
       <div className="flex gap-2">
         <Button onClick={handleRefresh} variant="outline">
@@ -265,12 +267,12 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
     if (!progreso) {
       return (
         <div className="flex flex-col items-center justify-center py-12 space-y-4">
-          <div className="bg-gray-50 rounded-full p-4">
-            <BarChart3 className="h-12 w-12 text-gray-400" aria-hidden="true" />
+          <div className="bg-muted rounded-full p-4">
+            <BarChart3 className="h-12 w-12 text-muted-foreground" aria-hidden="true" />
           </div>
           <div className="text-center space-y-2">
-            <h3 className="text-lg font-semibold text-gray-700">No hay datos de progreso disponibles</h3>
-            <p className="text-sm text-gray-500 max-w-md">
+            <h3 className="text-lg font-semibold text-foreground">No hay datos de progreso disponibles</h3>
+            <p className="text-sm text-muted-foreground max-w-md">
               No se encontró información de progreso para este pedido. Intente actualizar o verifique más tarde.
             </p>
           </div>
@@ -364,7 +366,7 @@ export const ProgresoPedidoClienteModal: React.FC<ProgresoPedidoClienteModalProp
                     onClick={handleRefresh}
                     variant="outline"
                     size="sm"
-                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                    className="text-primary border-blue-200 hover:bg-primary/10"
                     aria-label={`Actualizar progreso del pedido ${progreso.id}`}
                   >
                     <RefreshCw

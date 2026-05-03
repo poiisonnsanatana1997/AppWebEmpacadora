@@ -109,26 +109,26 @@ export const AgregarCantidadForm: React.FC<AgregarCantidadFormProps> = ({
     <Form {...form}>
       <form onSubmit={onSubmit} className="space-y-4">
         {/* Información actual de la tarima */}
-        <div className="p-3 bg-gray-50 border border-gray-200 rounded-md">
-          <div className="text-sm font-medium text-gray-700 mb-2 flex items-center gap-2">
+        <div className="p-4 bg-muted border border-border rounded-md">
+          <div className="text-sm font-medium text-foreground mb-2 flex items-center gap-2">
             <Info className="h-4 w-4" />
             Estado actual de la tarima
           </div>
           <div className="grid grid-cols-3 gap-4 text-xs">
             <div>
-              <span className="text-gray-500">Cantidad actual:</span>
+              <span className="text-muted-foreground">Cantidad actual:</span>
               <span className="ml-1 font-medium">{tarimaActual.tarimasClasificaciones[0]?.cantidad} cajas</span>
             </div>
             <div>
-              <span className="text-gray-500">Peso por caja:</span>
+              <span className="text-muted-foreground">Peso por caja:</span>
               <span className="ml-1 font-medium">{tarimaActual.peso?.toFixed(2) ?? '0.00'} kg</span>
             </div>
             <div>
-              <span className="text-gray-500">Peso actual:</span>
+              <span className="text-muted-foreground">Peso actual:</span>
               <span className="ml-1 font-medium">{tarimaActual.tarimasClasificaciones[0]?.peso?.toFixed(2) ?? '0.00'} kg</span>
             </div>
           </div>
-          <div className="mt-2 text-xs text-blue-600 bg-blue-50 p-2 rounded">
+          <div className="mt-2 text-xs text-muted-foreground bg-primary/5 p-2 rounded">
             💡 <strong>Nota:</strong> Esta tarima está en estado parcial y puede recibir más cantidades hasta completarse.
           </div>
         </div>
@@ -164,11 +164,11 @@ export const AgregarCantidadForm: React.FC<AgregarCantidadFormProps> = ({
           </FormGrid>
           
           {/* Resumen calculado */}
-          <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
-            <div className="text-sm font-medium text-blue-900">
+          <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-md">
+            <div className="text-sm font-medium text-foreground">
               Resumen: {form.watch('cantidad')} cajas × {tarimaActual.peso?.toFixed(2) ?? '0.00'} kg = {pesoTotal.toFixed(2)} kg adicionales
             </div>
-            <div className="text-xs text-blue-700 mt-1">
+            <div className="text-xs text-muted-foreground mt-1">
               Total después de agregar: {(tarimaActual.tarimasClasificaciones[0]?.cantidad + (form.watch('cantidad') || 0))} cajas, {(tarimaActual.tarimasClasificaciones[0]?.peso + pesoTotal).toFixed(2)} kg
             </div>
           </div>
@@ -200,7 +200,7 @@ export const AgregarCantidadForm: React.FC<AgregarCantidadFormProps> = ({
               Completar Tarima
             </Button>
           </div>
-          <div className="mt-2 text-xs text-gray-600">
+          <div className="mt-2 text-xs text-muted-foreground">
             {estadoSeleccionado === 'parcial' 
               ? "🔄 La tarima mantendrá su estado parcial y podrá seguir agregando cantidades en el futuro."
               : "✅ La tarima cambiará a estado completo y no podrá agregar más cantidades después de esta operación."
@@ -277,7 +277,7 @@ export const AgregarCantidadForm: React.FC<AgregarCantidadFormProps> = ({
                      <Button
              type="submit"
              disabled={isSubmitting || !estadoSeleccionado}
-             className="flex items-center gap-2 bg-white border-2 border-blue-500 text-blue-700 hover:bg-blue-50 hover:border-blue-600 font-medium transition-colors duration-200"
+             className="flex items-center gap-2 bg-white border-2 border-primary text-blue-700 hover:bg-primary/10 hover:border-primary font-medium transition-colors duration-200"
            >
             <Save className="h-4 w-4" />
             {isSubmitting ? 'Guardando...' : 'Guardar Cantidad'}

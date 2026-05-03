@@ -140,13 +140,13 @@ export const ImportarOrdenesModal = ({ open, onClose, onImport }: ImportarOrdene
 
           {/* Instrucciones y descarga de plantilla */}
           <div className="space-y-2">
-            <p className="text-sm text-gray-700">
+            <p className="text-sm text-foreground">
               Importe múltiples órdenes desde un archivo Excel. El archivo debe contener las columnas: Proveedor, Producto, Fecha Estimada y Observaciones (opcional).
             </p>
             <Button
               type="button"
               variant="link"
-              className="p-0 h-auto text-sm text-blue-600 hover:text-blue-700 hover:underline"
+              className="p-0 h-auto text-sm text-primary hover:text-blue-700 hover:underline"
               onClick={descargarPlantilla}
             >
               <Download className="h-4 w-4 mr-1" />
@@ -163,20 +163,20 @@ export const ImportarOrdenesModal = ({ open, onClose, onImport }: ImportarOrdene
             onDrop={handleDrop}
             className={cn(
               "flex flex-col items-center justify-center p-8 border-2 border-dashed rounded-lg cursor-pointer transition-all duration-200",
-              isDragging && "border-blue-500 bg-blue-50 scale-[1.02]",
+              isDragging && "border-primary bg-blue-50 scale-[1.02]",
               selectedFile && !error && "border-green-500 bg-green-50",
               error && "border-red-500 bg-red-50",
-              !isDragging && !selectedFile && !error && "border-gray-300 hover:border-gray-400 hover:bg-gray-50",
-              "focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-blue-500"
+              !isDragging && !selectedFile && !error && "border-border hover:border-border hover:bg-muted",
+              "focus-within:ring-2 focus-within:ring-blue-500 focus-within:border-primary"
             )}
           >
             {selectedFile && !error ? (
               <>
                 <CheckCircle className="h-12 w-12 text-green-600 mb-3" />
-                <span className="text-sm font-medium text-gray-900">
+                <span className="text-sm font-medium text-foreground">
                   {selectedFile.name}
                 </span>
-                <span className="text-xs text-gray-600 mt-1">
+                <span className="text-xs text-muted-foreground mt-1">
                   {(selectedFile.size / 1024).toFixed(2)} KB
                 </span>
               </>
@@ -184,12 +184,12 @@ export const ImportarOrdenesModal = ({ open, onClose, onImport }: ImportarOrdene
               <>
                 <CloudUpload className={cn(
                   "h-12 w-12 mb-3 transition-colors",
-                  isDragging ? "text-blue-500" : "text-gray-400"
+                  isDragging ? "text-blue-500" : "text-muted-foreground"
                 )} />
-                <span className="text-sm font-medium text-gray-700">
+                <span className="text-sm font-medium text-foreground">
                   {isDragging ? 'Suelte el archivo aquí' : 'Arrastre un archivo o haga clic para seleccionar'}
                 </span>
-                <span className="text-xs text-gray-500 mt-1">
+                <span className="text-xs text-muted-foreground mt-1">
                   Formatos: .xlsx, .xls (máximo 5MB)
                 </span>
               </>
@@ -213,26 +213,26 @@ export const ImportarOrdenesModal = ({ open, onClose, onImport }: ImportarOrdene
                 <AlertCircle className="h-4 w-4 text-amber-700" />
               )}
               <AlertDescription>
-                <p className="font-medium text-gray-900">
+                <p className="font-medium text-foreground">
                   {resultado.ordenesCreadas} {resultado.ordenesCreadas === 1 ? 'orden importada' : 'órdenes importadas'} exitosamente
                 </p>
                 {resultado.errores.length > 0 && (
                   <div className="mt-2 space-y-1">
-                    <p className="text-sm font-semibold text-gray-900">Errores encontrados:</p>
+                    <p className="text-sm font-semibold text-foreground">Errores encontrados:</p>
                     <div
-                      className="max-h-32 overflow-y-auto border border-gray-200 rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500"
+                      className="max-h-32 overflow-y-auto border border-border rounded-md p-2 focus-within:ring-2 focus-within:ring-blue-500"
                       role="region"
                       aria-label="Lista de errores de importación"
                       tabIndex={0}
                     >
-                      <ul className="text-sm list-disc list-inside text-gray-800 space-y-1">
+                      <ul className="text-sm list-disc list-inside text-foreground space-y-1">
                         {resultado.errores.slice(0, 5).map((err, idx) => (
                           <li key={idx}>
                             Fila {err.fila}: {err.error}
                           </li>
                         ))}
                         {resultado.errores.length > 5 && (
-                          <li className="font-medium text-blue-600">
+                          <li className="font-medium text-primary">
                             ... y {resultado.errores.length - 5} errores más
                           </li>
                         )}

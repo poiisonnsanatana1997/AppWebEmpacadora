@@ -12,6 +12,7 @@ import { ImageUploader } from './ImageUploader';
 import { useEffect } from 'react';
 import { NumericFormat } from 'react-number-format';
 import { toast } from 'sonner';
+import { logError } from '@/utils/logger';
 
 interface ActualizarProductoModalProps {
   isOpen: boolean;
@@ -51,7 +52,7 @@ export function ActualizarProductoModal({
       toast.success('Producto actualizado correctamente');
       await onClose();
     } catch (error) {
-      console.error('Error al actualizar el producto:', error);
+      logError('Error al actualizar el producto', error);
       toast.error('Error al actualizar el producto');
     }
   };
@@ -60,10 +61,10 @@ export function ActualizarProductoModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-[700px] max-h-[90vh] p-0">
         <ScrollArea className="max-h-[90vh]">
-          <div className="p-4">
+          <div className="p-6">
             <DialogHeader className="mb-4">
               <DialogTitle className="flex items-center gap-2">
-                <Edit3 className="h-5 w-5 text-blue-600" />
+                <Edit3 className="h-5 w-5 text-primary" />
                 Actualizar Producto
               </DialogTitle>
               <DialogDescription>

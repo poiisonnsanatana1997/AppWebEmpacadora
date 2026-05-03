@@ -69,7 +69,7 @@ export function DetalleTarimaModal({ tarima, isOpen, onClose }: DetalleTarimaMod
    * Obtiene el badge de estatus con colores apropiados
    */
   const getBadgeEstatus = (estatus: string) => {
-    const colorClass = ESTATUS_COLORS[estatus] || 'bg-gray-100 text-gray-800';
+    const colorClass = ESTATUS_COLORS[estatus] || 'bg-muted text-foreground';
     return (
       <Badge variant="secondary" className={colorClass}>
         {estatus}
@@ -101,47 +101,47 @@ export function DetalleTarimaModal({ tarima, isOpen, onClose }: DetalleTarimaMod
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Código</label>
+                <label className="text-sm font-medium text-muted-foreground">Código</label>
                 <p className="text-sm font-semibold">{tarima.codigo}</p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Estatus</label>
+                <label className="text-sm font-medium text-muted-foreground">Estatus</label>
                 <div>{getBadgeEstatus(tarima.estatus)}</div>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Peso Total</label>
+                <label className="text-sm font-medium text-muted-foreground">Peso Total</label>
                 <p className="text-sm font-semibold flex items-center gap-1">
                   <Scale className="h-4 w-4" />
                   {formatearPeso(pesoTotalTarima)}
                 </p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">UPC</label>
+                <label className="text-sm font-medium text-muted-foreground">UPC</label>
                 <p className="text-sm">{tarima.upc || 'No asignado'}</p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Fecha Registro</label>
+                <label className="text-sm font-medium text-muted-foreground">Fecha Registro</label>
                 <p className="text-sm flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
                   {formatearFecha(tarima.fechaRegistro)}
                 </p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Fecha Actualización</label>
+                <label className="text-sm font-medium text-muted-foreground">Fecha Actualización</label>
                 <p className="text-sm flex items-center gap-1">
                   <Calendar className="h-4 w-4" />
                   {formatearFecha(tarima.fechaActualizacion)}
                 </p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Usuario Registro</label>
+                <label className="text-sm font-medium text-muted-foreground">Usuario Registro</label>
                 <p className="text-sm flex items-center gap-1">
                   <User className="h-4 w-4" />
                   {tarima.usuarioRegistro}
                 </p>
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-medium text-gray-500">Usuario Modificación</label>
+                <label className="text-sm font-medium text-muted-foreground">Usuario Modificación</label>
                 <p className="text-sm flex items-center gap-1">
                   <User className="h-4 w-4" />
                   {tarima.usuarioModificacion}
@@ -149,8 +149,8 @@ export function DetalleTarimaModal({ tarima, isOpen, onClose }: DetalleTarimaMod
               </div>
               {tarima.observaciones && (
                 <div className="space-y-2 md:col-span-2 lg:col-span-3">
-                  <label className="text-sm font-medium text-gray-500">Observaciones</label>
-                  <p className="text-sm bg-gray-50 p-2 rounded">{tarima.observaciones}</p>
+                  <label className="text-sm font-medium text-muted-foreground">Observaciones</label>
+                  <p className="text-sm bg-muted p-2 rounded">{tarima.observaciones}</p>
                 </div>
               )}
             </CardContent>
@@ -167,40 +167,40 @@ export function DetalleTarimaModal({ tarima, isOpen, onClose }: DetalleTarimaMod
             <CardContent>
               <div className="space-y-4">
                 {tarima.tarimasClasificaciones.map((clasificacion, index) => (
-                  <div key={index} className="border rounded-lg p-4 bg-gray-50">
+                  <div key={index} className="border rounded-lg p-4 bg-muted">
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">ID Clasificación</label>
+                        <label className="text-sm font-medium text-muted-foreground">ID Clasificación</label>
                         <p className="text-sm font-semibold">#{clasificacion.idClasificacion}</p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Tipo</label>
+                        <label className="text-sm font-medium text-muted-foreground">Tipo</label>
                         <p className="text-sm">{clasificacion.tipo}</p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Lote</label>
+                        <label className="text-sm font-medium text-muted-foreground">Lote</label>
                         <p className="text-sm font-mono bg-white px-2 py-1 rounded text-xs">
                           {clasificacion.lote}
                         </p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Cantidad</label>
+                        <label className="text-sm font-medium text-muted-foreground">Cantidad</label>
                         <p className="text-sm">{clasificacion.cantidad.toLocaleString('es-ES')} unidades</p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Peso Unitario</label>
+                        <label className="text-sm font-medium text-muted-foreground">Peso Unitario</label>
                         <p className="text-sm">{formatearPeso(clasificacion.peso)}</p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Peso Total</label>
+                        <label className="text-sm font-medium text-muted-foreground">Peso Total</label>
                         <p className="text-sm font-semibold">{formatearPeso(clasificacion.pesoTotal)}</p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Fecha Registro</label>
+                        <label className="text-sm font-medium text-muted-foreground">Fecha Registro</label>
                         <p className="text-sm">{formatearFecha(clasificacion.fechaRegistro)}</p>
                       </div>
                       <div className="space-y-2">
-                        <label className="text-sm font-medium text-gray-500">Usuario</label>
+                        <label className="text-sm font-medium text-muted-foreground">Usuario</label>
                         <p className="text-sm">{clasificacion.usuarioRegistro}</p>
                       </div>
                     </div>
@@ -225,38 +225,38 @@ export function DetalleTarimaModal({ tarima, isOpen, onClose }: DetalleTarimaMod
                     <div key={index} className="border rounded-lg p-4 bg-blue-50">
                       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-500">ID Pedido</label>
+                          <label className="text-sm font-medium text-muted-foreground">ID Pedido</label>
                           <p className="text-sm font-semibold">#{pedido.idPedidoCliente}</p>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-500">Cliente</label>
+                          <label className="text-sm font-medium text-muted-foreground">Cliente</label>
                           <p className="text-sm flex items-center gap-1">
                             <User className="h-4 w-4" />
                             {pedido.nombreCliente}
                           </p>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-500">Sucursal</label>
+                          <label className="text-sm font-medium text-muted-foreground">Sucursal</label>
                           <p className="text-sm flex items-center gap-1">
                             <Building className="h-4 w-4" />
                             {pedido.nombreSucursal}
                           </p>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-500">Estatus</label>
+                          <label className="text-sm font-medium text-muted-foreground">Estatus</label>
                           <div>{getBadgeEstatus(pedido.estatus)}</div>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-500">Fecha Embarque</label>
+                          <label className="text-sm font-medium text-muted-foreground">Fecha Embarque</label>
                           <p className="text-sm">{formatearFecha(pedido.fechaEmbarque)}</p>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-sm font-medium text-gray-500">Fecha Registro</label>
+                          <label className="text-sm font-medium text-muted-foreground">Fecha Registro</label>
                           <p className="text-sm">{formatearFecha(pedido.fechaRegistro)}</p>
                         </div>
                         {pedido.observaciones && (
                           <div className="space-y-2 md:col-span-2 lg:col-span-3">
-                            <label className="text-sm font-medium text-gray-500">Observaciones</label>
+                            <label className="text-sm font-medium text-muted-foreground">Observaciones</label>
                             <p className="text-sm bg-white p-2 rounded">{pedido.observaciones}</p>
                           </div>
                         )}
@@ -266,13 +266,13 @@ export function DetalleTarimaModal({ tarima, isOpen, onClose }: DetalleTarimaMod
                 </div>
               ) : (
                 <div className="text-center py-8">
-                  <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <Truck className="h-8 w-8 text-gray-400" />
+                  <div className="w-16 h-16 bg-muted rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Truck className="h-8 w-8 text-muted-foreground" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                  <h3 className="text-lg font-semibold text-foreground mb-2">
                     Sin pedidos asociados
                   </h3>
-                  <p className="text-sm text-gray-500">
+                  <p className="text-sm text-muted-foreground">
                     Esta tarima no tiene pedidos de cliente asociados.
                   </p>
                 </div>

@@ -40,12 +40,9 @@ const PrivateRoute = ({ children }: { children: React.ReactNode }) => {
 
 function App() {
   return (
-    <div style={{ 
+    <div style={{
       margin: 0,
       padding: 0,
-      fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Open Sans", "Helvetica Neue", sans-serif',
-      backgroundColor: '#F5F5F5',
-      color: '#212121',
       width: '100%',
       minHeight: '100vh',
       overflowX: 'hidden'

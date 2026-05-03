@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { OrdenesEntradaService } from '../../services/ordenesEntrada.service';
 import { OrdenEntradaDto, CrearOrdenEntradaDto, ActualizarOrdenEntradaDto } from '../../types/OrdenesEntrada/ordenesEntrada.types';
+import { logError } from '@/utils/logger';
 
 export const useOrdenesEntrada = () => {
   const [ordenes, setOrdenes] = useState<OrdenEntradaDto[]>([]);
@@ -30,7 +31,7 @@ export const useOrdenesEntrada = () => {
       setPesoTotalRecibidoHoy(pesoTotal);
       setOrdenesPendientesHoy(pendientes);
     } catch (err: any) {
-      console.error('Error al cargar las órdenes:', err);
+      logError('Error al cargar las órdenes', err);
       // No establecer error si es un error de autenticación (401)
       // ya que el interceptor de axios se encargará de manejar la sesión
       if (err?.response?.status !== 401) {
@@ -46,18 +47,10 @@ export const useOrdenesEntrada = () => {
       setLoading(true);
       setError(null);
       const nuevaOrden = await OrdenesEntradaService.crearOrden(orden);
-      setOrdenes((prev) => {
-        const ordenesActualizadas = [...prev, nuevaOrden];
-        // Mantener el ordenamiento por fecha de registro
-        return ordenesActualizadas.sort((a, b) => 
-          new Date(b.fechaRegistro).getTime() - new Date(a.fechaRegistro).getTime()
-        );
-      });
-      // Actualizar indicadores después de crear
       await cargarOrdenes();
       return nuevaOrden;
     } catch (err: any) {
-      console.error('Error al crear la orden:', err);
+      logError('Error al crear la orden', err);
       // No establecer error si es un error de autenticación (401)
       if (err?.response?.status !== 401) {
         setError('Error al crear la orden. Por favor, intenta nuevamente.');
@@ -74,19 +67,11 @@ export const useOrdenesEntrada = () => {
       setError(null);
       const ordenActualizada = await OrdenesEntradaService.actualizarOrden(codigo, orden);
       if (ordenActualizada) {
-        setOrdenes((prev) => {
-          const ordenesActualizadas = prev.map((o) => (o.codigo === codigo ? ordenActualizada : o));
-          // Mantener el ordenamiento por fecha de registro
-          return ordenesActualizadas.sort((a, b) => 
-            new Date(b.fechaRegistro).getTime() - new Date(a.fechaRegistro).getTime()
-          );
-        });
-        // Actualizar indicadores después de actualizar
         await cargarOrdenes();
       }
       return ordenActualizada;
     } catch (err: any) {
-      console.error('Error al actualizar la orden:', err);
+      logError('Error al actualizar la orden', err);
       // No establecer error si es un error de autenticación (401)
       if (err?.response?.status !== 401) {
         setError('Error al actualizar la orden. Por favor, intenta nuevamente.');
@@ -102,17 +87,9 @@ export const useOrdenesEntrada = () => {
       setLoading(true);
       setError(null);
       await OrdenesEntradaService.eliminarOrden(codigo);
-      setOrdenes((prev) => {
-        const ordenesFiltradas = prev.filter((o) => o.codigo !== codigo);
-        // Mantener el ordenamiento por fecha de registro
-        return ordenesFiltradas.sort((a, b) => 
-          new Date(b.fechaRegistro).getTime() - new Date(a.fechaRegistro).getTime()
-        );
-      });
-      // Actualizar indicadores después de eliminar
       await cargarOrdenes();
     } catch (err: any) {
-      console.error('Error al eliminar la orden:', err);
+      logError('Error al eliminar la orden', err);
       // No establecer error si es un error de autenticación (401)
       if (err?.response?.status !== 401) {
         setError('Error al eliminar la orden. Por favor, intenta nuevamente.');
@@ -134,7 +111,7 @@ export const useOrdenesEntrada = () => {
 
       return resultado;
     } catch (err: any) {
-      console.error('Error al importar las órdenes:', err);
+      logError('Error al importar las órdenes', err);
       // No establecer error si es un error de autenticación (401)
       if (err?.response?.status !== 401) {
         setError('Error al importar las órdenes. Por favor, intenta nuevamente.');
@@ -159,7 +136,7 @@ export const useOrdenesEntrada = () => {
       document.body.removeChild(link);
       window.URL.revokeObjectURL(url);
     } catch (err: any) {
-      console.error('Error al imprimir la orden:', err);
+      logError('Error al imprimir la orden', err);
       // No establecer error si es un error de autenticación (401)
       if (err?.response?.status !== 401) {
         setError('Error al imprimir la orden. Por favor, intenta nuevamente.');

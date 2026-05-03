@@ -73,31 +73,31 @@ export const MermasModal: React.FC<MermasModalProps> = ({
           
           <div className="max-h-96 overflow-y-auto">
             {mermas.length === 0 ? (
-              <div className="text-center py-8 text-gray-500">
+              <div className="text-center py-8 text-muted-foreground">
                 No hay mermas registradas
               </div>
             ) : (
               <table className="min-w-full text-sm">
-                <thead className="sticky top-0 bg-gray-50">
+                <thead className="sticky top-0 bg-muted">
                   <tr>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Tipo</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Peso (kg)</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Observaciones</th>
-                    <th className="px-3 py-2 text-left font-medium text-gray-700">Fecha</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Tipo</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Peso (kg)</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Observaciones</th>
+                    <th className="px-3 py-2 text-left font-medium text-foreground">Fecha</th>
                     {!disabled && onDeleteMerma && (
-                      <th className="px-3 py-2 text-center font-medium text-gray-700">Acciones</th>
+                      <th className="px-3 py-2 text-center font-medium text-foreground">Acciones</th>
                     )}
                   </tr>
                 </thead>
                 <tbody>
-                  {mermas.map((merma, idx) => (
-                    <tr key={idx} className="border-b hover:bg-gray-50">
+                  {mermas.map((merma) => (
+                    <tr key={merma.id} className="border-b hover:bg-muted">
                       <td className="px-3 py-2">{merma.tipo}</td>
                       <td className="px-3 py-2 font-medium">{merma.peso?.toFixed(2) || '0.00'}</td>
-                      <td className="px-3 py-2 text-gray-600 max-w-xs truncate" title={merma.observaciones}>
+                      <td className="px-3 py-2 text-muted-foreground max-w-xs truncate" title={merma.observaciones}>
                         {merma.observaciones || '-'}
                       </td>
-                      <td className="px-3 py-2 text-gray-500 text-xs">
+                      <td className="px-3 py-2 text-muted-foreground text-xs">
                         {merma.fechaRegistro ? new Date(merma.fechaRegistro).toLocaleDateString('es-ES') : '-'}
                       </td>
                       {!disabled && onDeleteMerma && (
@@ -121,7 +121,7 @@ export const MermasModal: React.FC<MermasModalProps> = ({
           </div>
 
           <DialogFooter className="flex justify-between">
-            <div className="text-sm text-gray-500">
+            <div className="text-sm text-muted-foreground">
               Total: {mermas.length} merma(s) - Peso total: {mermas.reduce((sum, m) => sum + (m.peso || 0), 0).toFixed(2)} kg
             </div>
             <div className="flex gap-2">

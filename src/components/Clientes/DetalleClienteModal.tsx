@@ -72,19 +72,19 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Nombre</label>
+                  <label className="text-sm font-medium text-muted-foreground">Nombre</label>
                   <p className="text-lg font-semibold">{cliente.nombre}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Razón Social</label>
+                  <label className="text-sm font-medium text-muted-foreground">Razón Social</label>
                   <p className="text-lg">{cliente.razonSocial}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">RFC</label>
+                  <label className="text-sm font-medium text-muted-foreground">RFC</label>
                   <p className="font-mono text-lg">{cliente.rfc}</p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Tipo de Cliente</label>
+                  <label className="text-sm font-medium text-muted-foreground">Tipo de Cliente</label>
                   <p className="text-lg">{cliente.tipoCliente || 'No especificado'}</p>
                 </div>
               </div>
@@ -102,26 +102,26 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="flex items-center space-x-2">
-                  <Phone className="h-4 w-4 text-gray-400" />
+                  <Phone className="h-4 w-4 text-muted-foreground" />
                   <div>
-                    <label className="text-sm font-medium text-gray-500">Teléfono</label>
+                    <label className="text-sm font-medium text-muted-foreground">Teléfono</label>
                     <p className="text-lg">{cliente.telefono}</p>
                   </div>
                 </div>
                 {cliente.correo && (
                   <div className="flex items-center space-x-2">
-                    <Mail className="h-4 w-4 text-gray-400" />
+                    <Mail className="h-4 w-4 text-muted-foreground" />
                     <div>
-                      <label className="text-sm font-medium text-gray-500">Correo Electrónico</label>
+                      <label className="text-sm font-medium text-muted-foreground">Correo Electrónico</label>
                       <p className="text-lg">{cliente.correo}</p>
                     </div>
                   </div>
                 )}
                 {cliente.representanteComercial && (
                   <div className="flex items-center space-x-2">
-                    <Users className="h-4 w-4 text-gray-400" />
+                    <Users className="h-4 w-4 text-muted-foreground" />
                     <div>
-                      <label className="text-sm font-medium text-gray-500">Representante Comercial</label>
+                      <label className="text-sm font-medium text-muted-foreground">Representante Comercial</label>
                       <p className="text-lg">{cliente.representanteComercial}</p>
                     </div>
                   </div>
@@ -141,13 +141,13 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
             <CardContent className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Fecha de Registro</label>
+                  <label className="text-sm font-medium text-muted-foreground">Fecha de Registro</label>
                   <p className="text-lg">
                     {format(new Date(cliente.fechaRegistro), 'dd/MM/yyyy HH:mm')}
                   </p>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-gray-500">Usuario de Registro</label>
+                  <label className="text-sm font-medium text-muted-foreground">Usuario de Registro</label>
                   <p className="text-lg">{cliente.usuarioRegistro}</p>
                 </div>
               </div>
@@ -165,12 +165,12 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
             <CardContent>
               {cliente.constanciaFiscal ? (
                 <div className="space-y-4">
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div className="flex items-center justify-between p-3 bg-muted rounded-lg">
                     <div className="flex items-center space-x-3">
                       <FileText className="h-8 w-8 text-red-500" />
                       <div>
                         <p className="font-medium">constancia_fiscal.pdf</p>
-                        <p className="text-sm text-gray-500">Documento PDF</p>
+                        <p className="text-sm text-muted-foreground">Documento PDF</p>
                       </div>
                     </div>
                   </div>
@@ -188,8 +188,8 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
               ) : (
                 <div className="flex items-center justify-center py-8">
                   <div className="text-center">
-                    <FileText className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-                    <p className="text-gray-500">No hay constancia fiscal disponible</p>
+                    <FileText className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+                    <p className="text-muted-foreground">No hay constancia fiscal disponible</p>
                   </div>
                 </div>
               )}
@@ -208,7 +208,7 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
                     <Building className="h-5 w-5 text-blue-500" />
                     <div>
                       <p className="font-medium">Sucursales</p>
-                      <p className="text-sm text-gray-500">{cliente.sucursales?.length || 0} sucursales</p>
+                      <p className="text-sm text-muted-foreground">{cliente.sucursales?.length || 0} sucursales</p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" onClick={onViewSucursales}>
@@ -220,7 +220,7 @@ export const DetalleClienteModal: React.FC<DetalleClienteModalProps> = ({
                     <Package className="h-5 w-5 text-green-500" />
                     <div>
                       <p className="font-medium">Cajas</p>
-                      <p className="text-sm text-gray-500">{cliente.cajasCliente?.length || 0} cajas</p>
+                      <p className="text-sm text-muted-foreground">{cliente.cajasCliente?.length || 0} cajas</p>
                     </div>
                   </div>
                   <Button variant="outline" size="sm" onClick={onViewCajas}>

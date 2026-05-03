@@ -26,9 +26,9 @@ interface AjustarPesosFormProps {
 export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, isSubmitting, onSubmit, tiposHabilitados, onValidate }) => {
   const form = useFormContext<AjustePesosFormData>();
 
-  // Calcular validación en tiempo real
-  const formData = form.watch();
-  const validation = onValidate ? onValidate(formData) : null;
+  // Calcular validación en tiempo real — suscripción selectiva para evitar re-renders innecesarios
+  const [xl, l, m, s] = form.watch(['xl', 'l', 'm', 's']);
+  const validation = onValidate ? onValidate({ xl, l, m, s }) : null;
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
@@ -73,10 +73,10 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
               </p>
               {validation.isValid && (
                 <div className="mt-2 flex gap-4 text-xs">
-                  <span className="text-gray-600 bg-white px-2 py-1 rounded">
+                  <span className="text-muted-foreground bg-white px-2 py-1 rounded">
                     📊 Peso disponible: <strong>{validation.remainingWeight.toFixed(2)} kg</strong>
                   </span>
-                  <span className="text-gray-600 bg-white px-2 py-1 rounded">
+                  <span className="text-muted-foreground bg-white px-2 py-1 rounded">
                     📈 Progreso actual: <strong>{validation.currentProgress.toFixed(1)}%</strong>
                   </span>
                 </div>
@@ -87,8 +87,8 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
       )}
 
       {/* Sección de formulario con mejor diseño */}
-      <div className="bg-gray-50 rounded-lg p-6 border">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4 flex items-center gap-2">
+      <div className="bg-muted rounded-lg p-4 border">
+        <h3 className="text-lg font-semibold text-foreground mb-4 flex items-center gap-2">
           <div className="w-1 h-6 bg-blue-500 rounded-full"></div>
           Pesos por Tipo de Clasificación
         </h3>
@@ -99,7 +99,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
             name="xl"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneXL ? 'text-gray-400' : 'text-gray-700'}`}>
+                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneXL ? 'text-muted-foreground' : 'text-foreground'}`}>
                   <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
                   Peso XL (kg) {!tiposHabilitados.tieneXL && '(Sin tarimas)'}
                 </FormLabel>
@@ -116,7 +116,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
                     decimalScale={2}
                     allowNegative={false}
                     disabled={!tiposHabilitados.tieneXL}
-                    className={`${!tiposHabilitados.tieneXL ? 'bg-gray-100 cursor-not-allowed' : 'bg-white hover:bg-gray-50'} transition-colors`}
+                    className={`${!tiposHabilitados.tieneXL ? 'bg-muted cursor-not-allowed' : 'bg-white hover:bg-muted'} transition-colors`}
                   />
                 </FormControl>
                 <FormMessage />
@@ -129,7 +129,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
             name="l"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneL ? 'text-gray-400' : 'text-gray-700'}`}>
+                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneL ? 'text-muted-foreground' : 'text-foreground'}`}>
                   <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
                   Peso L (kg) {!tiposHabilitados.tieneL && '(Sin tarimas)'}
                 </FormLabel>
@@ -146,7 +146,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
                     decimalScale={2}
                     allowNegative={false}
                     disabled={!tiposHabilitados.tieneL}
-                    className={`${!tiposHabilitados.tieneL ? 'bg-gray-100 cursor-not-allowed' : 'bg-white hover:bg-gray-50'} transition-colors`}
+                    className={`${!tiposHabilitados.tieneL ? 'bg-muted cursor-not-allowed' : 'bg-white hover:bg-muted'} transition-colors`}
                   />
                 </FormControl>
                 <FormMessage />
@@ -159,7 +159,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
             name="m"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneM ? 'text-gray-400' : 'text-gray-700'}`}>
+                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneM ? 'text-muted-foreground' : 'text-foreground'}`}>
                   <div className="w-3 h-3 bg-green-500 rounded-full"></div>
                   Peso M (kg) {!tiposHabilitados.tieneM && '(Sin tarimas)'}
                 </FormLabel>
@@ -176,7 +176,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
                     decimalScale={2}
                     allowNegative={false}
                     disabled={!tiposHabilitados.tieneM}
-                    className={`${!tiposHabilitados.tieneM ? 'bg-gray-100 cursor-not-allowed' : 'bg-white hover:bg-gray-50'} transition-colors`}
+                    className={`${!tiposHabilitados.tieneM ? 'bg-muted cursor-not-allowed' : 'bg-white hover:bg-muted'} transition-colors`}
                   />
                 </FormControl>
                 <FormMessage />
@@ -189,7 +189,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
             name="s"
             render={({ field }) => (
               <FormItem>
-                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneS ? 'text-gray-400' : 'text-gray-700'}`}>
+                <FormLabel className={`flex items-center gap-2 ${!tiposHabilitados.tieneS ? 'text-muted-foreground' : 'text-foreground'}`}>
                   <div className="w-3 h-3 bg-red-500 rounded-full"></div>
                   Peso S (kg) {!tiposHabilitados.tieneS && '(Sin tarimas)'}
                 </FormLabel>
@@ -206,7 +206,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
                     decimalScale={2}
                     allowNegative={false}
                     disabled={!tiposHabilitados.tieneS}
-                    className={`${!tiposHabilitados.tieneS ? 'bg-gray-100 cursor-not-allowed' : 'bg-white hover:bg-gray-50'} transition-colors`}
+                    className={`${!tiposHabilitados.tieneS ? 'bg-muted cursor-not-allowed' : 'bg-white hover:bg-muted'} transition-colors`}
                   />
                 </FormControl>
                 <FormMessage />
@@ -219,8 +219,8 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
       {/* Sección de acciones */}
       <div className="bg-white rounded-lg border p-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
-            <div className="w-2 h-2 bg-gray-400 rounded-full"></div>
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+            <div className="w-2 h-2 bg-muted-foreground/30 rounded-full"></div>
             <span>Acciones</span>
           </div>
           <div className="flex gap-3">
@@ -228,7 +228,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
               type="button"
               onClick={onCancel}
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 transition-all duration-200"
+              className="px-6 py-2.5 text-sm font-medium text-foreground bg-white border border-border rounded-lg hover:bg-muted hover:border-border focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring disabled:opacity-50 transition-all duration-200"
             >
               <span className="flex items-center gap-2">
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -240,7 +240,7 @@ export const AjustarPesosForm: React.FC<AjustarPesosFormProps> = ({ onCancel, is
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-6 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 hover:border-gray-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 disabled:opacity-50 transition-all duration-200"
+              className="px-6 py-2.5 text-sm font-medium text-foreground bg-white border border-border rounded-lg hover:bg-muted hover:border-border focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring disabled:opacity-50 transition-all duration-200"
             >
               <span className="flex items-center gap-2">
                 {isSubmitting ? (

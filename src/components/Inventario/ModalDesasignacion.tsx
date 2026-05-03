@@ -75,7 +75,7 @@ export function ModalDesasignacion({
             </div>
             <div>
               <div className="font-semibold">Confirmar Desasignación</div>
-              <div className="text-sm font-normal text-gray-500 mt-1">
+              <div className="text-sm font-normal text-muted-foreground mt-1">
                 Desasignar tarimas de pedidos actuales
               </div>
             </div>
@@ -100,32 +100,32 @@ export function ModalDesasignacion({
           {/* Tarimas a desasignar */}
           <div className="space-y-4">
             <div className="flex items-center gap-2">
-              <h4 className="font-semibold text-gray-900">Tarimas a Desasignar</h4>
+              <h4 className="font-semibold text-foreground">Tarimas a Desasignar</h4>
               <Badge variant="secondary" className="text-xs">
                 {tarimasSeleccionadas.length} tarima{tarimasSeleccionadas.length !== 1 ? 's' : ''}
               </Badge>
-              <div className="flex-1 h-px bg-gray-200"></div>
+              <div className="flex-1 h-px bg-muted"></div>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
               {tarimasSeleccionadas.map((tarima) => (
-                <div key={tarima.codigo} className="p-3 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-gray-200">
+                <div key={tarima.codigo} className="p-3 bg-gradient-to-br from-gray-50 to-gray-100 rounded-lg border border-border">
                   <div className="flex items-center gap-3">
                     <div className="p-1.5 bg-red-100 rounded-md">
                       <Hash className="h-4 w-4 text-red-600" />
                     </div>
                     <div className="flex-1 min-w-0">
-                      <div className="font-semibold text-gray-900 text-sm truncate">
+                      <div className="font-semibold text-foreground text-sm truncate">
                         {tarima.codigo}
                       </div>
                       <div className="flex items-center gap-2 mt-1">
                         <div className="flex items-center gap-1">
-                          <Package className="h-3 w-3 text-gray-500" />
-                          <span className="text-xs text-gray-600 font-medium">{tarima.tipo}</span>
+                          <Package className="h-3 w-3 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground font-medium">{tarima.tipo}</span>
                         </div>
                         <div className="flex items-center gap-1">
-                          <Scale className="h-3 w-3 text-gray-500" />
-                          <span className="text-xs text-gray-600">
+                          <Scale className="h-3 w-3 text-muted-foreground" />
+                          <span className="text-xs text-muted-foreground">
                             {tarima.pesoTotalPorTipo.toLocaleString('es-MX', { 
                               minimumFractionDigits: 2, 
                               maximumFractionDigits: 2 
@@ -134,7 +134,7 @@ export function ModalDesasignacion({
                         </div>
                       </div>
                       {tarima.tarimaOriginal.pedidoTarimas?.[0] && (
-                        <div className="text-xs text-gray-500 mt-1">
+                        <div className="text-xs text-muted-foreground mt-1">
                           Asignada a: {tarima.tarimaOriginal.pedidoTarimas[0].nombreCliente}
                         </div>
                       )}
@@ -146,7 +146,7 @@ export function ModalDesasignacion({
           </div>
 
           {/* Footer Actions */}
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-border">
             <Button
               variant="outline"
               onClick={onClose}

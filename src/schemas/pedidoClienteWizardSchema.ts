@@ -34,7 +34,7 @@ export const ordenSchema = z.object({
 
 // Schema para el paso de órdenes
 export const ordenesSchema = z.object({
-  ordenes: z.array(ordenSchema).min(1, 'Debe agregar al menos una orden'),
+  ordenes: z.array(ordenSchema),
 });
 
 // Schema completo del wizard

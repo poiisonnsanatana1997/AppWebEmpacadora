@@ -1,7 +1,8 @@
-import React from 'react';
 import { motion } from 'framer-motion';
 import { Package, CheckCircle, XCircle, DollarSign } from 'lucide-react';
 import { ProductoDto } from '@/types/Productos/productos.types';
+
+const currencyFormatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 interface IndicatorsProps {
   productos: ProductoDto[];
@@ -23,7 +24,7 @@ export function Indicators({ productos, loading = false }: IndicatorsProps) {
       value: totalProductos,
       icon: Package,
       color: 'bg-blue-500',
-      textColor: 'text-blue-600',
+      textColor: 'text-primary',
       bgColor: 'bg-blue-50'
     },
     {
@@ -44,10 +45,7 @@ export function Indicators({ productos, loading = false }: IndicatorsProps) {
     },
     {
       title: 'Precio Promedio',
-      value: new Intl.NumberFormat('es-MX', {
-        style: 'currency',
-        currency: 'MXN'
-      }).format(precioPromedio),
+      value: currencyFormatter.format(precioPromedio),
       icon: DollarSign,
       color: 'bg-purple-500',
       textColor: 'text-purple-600',
@@ -65,14 +63,14 @@ export function Indicators({ productos, loading = false }: IndicatorsProps) {
         {[...Array(4)].map((_, index) => (
           <div
             key={index}
-            className="bg-white rounded-lg border border-gray-200 p-4 animate-pulse"
+            className="bg-white rounded-lg border border-border p-4 animate-pulse"
           >
             <div className="flex items-center justify-between">
               <div className="flex-1">
-                <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+                <div className="h-4 bg-muted rounded w-3/4 mb-2"></div>
+                <div className="h-6 bg-muted rounded w-1/2"></div>
               </div>
-              <div className="w-10 h-10 bg-gray-200 rounded-full"></div>
+              <div className="w-10 h-10 bg-muted rounded-full"></div>
             </div>
           </div>
         ))}
@@ -93,11 +91,11 @@ export function Indicators({ productos, loading = false }: IndicatorsProps) {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5, delay: index * 0.1 }}
-          className={`${indicator.bgColor} rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow duration-200`}
+          className={`${indicator.bgColor} rounded-lg border border-border p-4 hover:shadow-md transition-shadow duration-200`}
         >
           <div className="flex items-center justify-between">
             <div className="flex-1">
-              <p className="text-sm font-medium text-gray-600 mb-1">
+              <p className="text-sm font-medium text-muted-foreground mb-1">
                 {indicator.title}
               </p>
               <p className={`text-2xl font-bold ${indicator.textColor}`}>

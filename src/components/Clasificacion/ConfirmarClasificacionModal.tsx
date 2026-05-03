@@ -24,7 +24,7 @@ export const ConfirmarClasificacionModal: React.FC<ConfirmarClasificacionModalPr
           <DialogHeader className="space-y-4">
             <div className="flex items-center justify-between pr-2">
               <DialogTitle className="flex items-center gap-2">
-                <CheckCircle2 className="h-5 w-5 text-blue-600" />
+                <CheckCircle2 className="h-5 w-5 text-primary" />
                 Confirmar Clasificación
               </DialogTitle>
             </div>

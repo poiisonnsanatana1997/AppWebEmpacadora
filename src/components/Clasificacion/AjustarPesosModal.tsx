@@ -40,10 +40,10 @@ export const AjustarPesosModal: React.FC<AjustarPesosModalProps> = ({
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2 text-xl">
-            <Scale className="h-6 w-6 text-blue-600" />
+            <Scale className="h-6 w-6 text-primary" />
             Ajustar Pesos de Clasificación
           </DialogTitle>
-          <p className="text-sm text-gray-600 mt-1">
+          <p className="text-sm text-muted-foreground mt-1">
             Modifica los pesos de los tipos de clasificación según sea necesario
           </p>
         </DialogHeader>

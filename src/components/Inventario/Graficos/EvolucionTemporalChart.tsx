@@ -94,8 +94,8 @@ export const EvolucionTemporalChart: React.FC<EvolucionTemporalChartProps> = ({
   const CustomTooltip = ({ active, payload, label }: any) => {
     if (active && payload && payload.length) {
       return (
-        <div className="bg-white border border-slate-200 rounded-lg p-3 shadow-lg">
-          <p className="font-semibold text-gray-900 text-sm mb-2">
+        <div className="bg-white border border-border rounded-lg p-3 shadow-lg">
+          <p className="font-semibold text-foreground text-sm mb-2">
             {label}
           </p>
           {payload.map((entry: any, index: number) => (
@@ -131,14 +131,14 @@ export const EvolucionTemporalChart: React.FC<EvolucionTemporalChartProps> = ({
     switch (tendencia) {
       case 'up': return <TrendingUp className="w-3 h-3 text-green-500" />;
       case 'down': return <TrendingDown className="w-3 h-3 text-red-500" />;
-      default: return <Minus className="w-3 h-3 text-gray-400" />;
+      default: return <Minus className="w-3 h-3 text-muted-foreground" />;
     }
   };
 
   if (isLoading) {
     return (
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]">
-        <div className="flex items-center justify-center h-full text-gray-500 text-sm">
+      <div className="bg-white rounded-xl p-6 shadow-sm border border-border min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]">
+        <div className="flex items-center justify-center h-full text-muted-foreground text-sm">
           Cargando evolución temporal...
         </div>
       </div>
@@ -146,13 +146,13 @@ export const EvolucionTemporalChart: React.FC<EvolucionTemporalChartProps> = ({
   }
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]">
+    <div className="bg-white rounded-xl p-6 shadow-sm border border-border min-h-[500px] w-full flex flex-col md:p-4 max-[480px]:p-3 max-[480px]:min-h-[400px]">
       <div className="flex justify-between items-start mb-4 flex-wrap gap-4 md:flex-col md:items-stretch">
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 m-0 max-[480px]:text-base">
+          <h3 className="text-lg font-semibold text-foreground m-0 max-[480px]:text-base">
             Evolución Temporal
           </h3>
-          <p className="text-sm text-gray-500 mt-1 max-[480px]:text-xs">
+          <p className="text-sm text-muted-foreground mt-1 max-[480px]:text-xs">
             {metrica === 'peso' 
               ? `Evolución del peso por tipo (${obtenerUnidad()})` 
               : `Evolución del número de ${obtenerUnidad()} por tipo`}
@@ -161,7 +161,7 @@ export const EvolucionTemporalChart: React.FC<EvolucionTemporalChartProps> = ({
 
         <div className="flex flex-wrap gap-2 items-center md:justify-center max-[480px]:gap-1">
           <div className="flex items-center gap-1">
-            <span className="text-xs text-gray-600 font-medium">Métrica:</span>
+            <span className="text-xs text-muted-foreground font-medium">Métrica:</span>
             <Select value={metrica} onValueChange={onMetricaChange}>
               <SelectTrigger className="w-20 h-8 text-xs">
                 <SelectValue />
@@ -174,7 +174,7 @@ export const EvolucionTemporalChart: React.FC<EvolucionTemporalChartProps> = ({
           </div>
 
           <div className="flex items-center gap-1">
-            <span className="text-xs text-gray-600 font-medium">Período:</span>
+            <span className="text-xs text-muted-foreground font-medium">Período:</span>
             <Select value={periodo} onValueChange={onPeriodoChange}>
               <SelectTrigger className="w-20 h-8 text-xs">
                 <SelectValue />
@@ -189,7 +189,7 @@ export const EvolucionTemporalChart: React.FC<EvolucionTemporalChartProps> = ({
           </div>
 
           <div className="flex items-center gap-1">
-            <span className="text-xs text-gray-600 font-medium">Agrupar:</span>
+            <span className="text-xs text-muted-foreground font-medium">Agrupar:</span>
             <Select value={agruparPor} onValueChange={onAgruparPorChange}>
               <SelectTrigger className="w-24 h-8 text-xs">
                 <SelectValue />

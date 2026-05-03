@@ -108,13 +108,13 @@ export const PanelReporte: React.FC<PanelReporteProps> = ({
         border rounded-md p-2 sm:p-3 mb-3 shadow-sm
         ${estadoPanel === 'limite' ? 'bg-red-50/50 border-red-200/50' : 
           estadoPanel === 'advertencia' ? 'bg-amber-50/50 border-amber-200/50' : 
-          'bg-gray-50/50 border-gray-200/50'}
+          'bg-muted/50 border-border/50'}
       `}
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
         <div className="flex items-center gap-2">
-          <FileText className="w-4 h-4 text-gray-600" />
-          <span className="text-sm font-medium text-gray-700">
+          <FileText className="w-4 h-4 text-muted-foreground" />
+          <span className="text-sm font-medium text-foreground">
             Reporte
           </span>
           <Badge variant="outline" className="text-xs h-5">
@@ -177,7 +177,7 @@ export const PanelReporte: React.FC<PanelReporteProps> = ({
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="h-7 px-2 text-xs text-gray-600 hover:text-gray-800"
+                  className="h-7 px-2 text-xs text-muted-foreground hover:text-foreground"
                   disabled={cargando || estaEnLimite}
                   onClick={() => {
                     onSeleccionarTodas(ordenesDisponibles);
@@ -245,7 +245,7 @@ export const PanelReporte: React.FC<PanelReporteProps> = ({
 
       {/* Información adicional sutil */}
       {seleccionadas === 0 && (
-        <div className="text-xs text-gray-500 mt-1">
+        <div className="text-xs text-muted-foreground mt-1">
           {!hayOrdenesDisponibles ? 'No hay órdenes disponibles para reporte' : 'Solo órdenes clasificadas'}
         </div>
       )}

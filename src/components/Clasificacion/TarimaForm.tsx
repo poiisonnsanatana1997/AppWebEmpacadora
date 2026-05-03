@@ -12,8 +12,10 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { NumericFormat } from 'react-number-format';
-import { Package, Save, X, Info, ShoppingCart, Loader2, AlertCircle } from 'lucide-react';
-import styled from 'styled-components';
+import Package from 'lucide-react/dist/esm/icons/package';
+import Save from 'lucide-react/dist/esm/icons/save';
+import X from 'lucide-react/dist/esm/icons/x';
+import Info from 'lucide-react/dist/esm/icons/info';
 
 import { SelectorPedidos } from './SelectorClientes';
 import { TarimasService } from '@/services/tarimas.service';
@@ -36,63 +38,7 @@ const tarimaFormSchema = z.object({
 
 type TarimaFormData = z.infer<typeof tarimaFormSchema>;
 
-
-
-const FormSection = styled.div`
-  border: 1px solid #e5e7eb;
-  border-radius: 0.5rem;
-  padding: 1rem;
-  margin-bottom: 1rem;
-  background-color: #f9fafb;
-`;
-
-const SectionTitle = styled.h3`
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: #374151;
-  margin-bottom: 0.75rem;
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
-
-const FormGrid = styled.div`
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 1rem;
-  
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-  }
-`;
-
-const FullWidthField = styled.div`
-  grid-column: 1 / -1;
-`;
-
-const InfoBox = styled.div`
-  background-color: #eff6ff;
-  border: 1px solid #dbeafe;
-  border-radius: 0.375rem;
-  padding: 0.75rem;
-  margin-bottom: 1rem;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-`;
-
-const HeaderContainer = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-right: 1rem;
-`;
-
-const TitleContainer = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-`;
+const EMPTY_CLASIFICACIONES: any[] = [];
 
 interface TarimaFormProps {
   open: boolean;
@@ -147,14 +93,14 @@ const StyledIntegerInput = React.forwardRef<HTMLInputElement, any>((props, ref) 
 });
 StyledIntegerInput.displayName = 'StyledIntegerInput';
 
-export const TarimaForm: React.FC<TarimaFormProps> = ({ 
-  open, 
-  onClose, 
-  tarima, 
+export const TarimaForm: React.FC<TarimaFormProps> = ({
+  open,
+  onClose,
+  tarima,
   clasificacionId,
   idProducto,
   onSuccess,
-  clasificaciones = [],
+  clasificaciones = EMPTY_CLASIFICACIONES,
   onValidate,
   pedidoSeleccionado
 }) => {
@@ -187,21 +133,17 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
       });
       setPedidoSeleccionadoLocal(null);
     }
-  }, [open, tarima, form]);
+  }, [open, tarima]);
 
-  const handleSubmitCompleta = async (data: TarimaFormData) => {
-    // Validar cantidad de cajas del pedido
+  const handleSubmitForm = async (data: TarimaFormData, estatus: 'COMPLETA' | 'PARCIAL') => {
     const validacionPedido = validarCantidadPedido(data.cantidad, data.cantidadTarimas);
     if (!validacionPedido.isValid) {
       toast.error(validacionPedido.message);
       return;
     }
-    
-    // Validar límite de clasificación
+
     if (onValidate) {
-      console.log('Validando tarima - pesoTotal:', pesoTotal);
       const validation = onValidate(pesoTotal);
-      console.log('Resultado validación:', validation);
       if (!validation.isValid) {
         toast.error(validation.message);
         return;
@@ -214,7 +156,7 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
     try {
       setIsSubmitting(true);
       const tarimasData: CreateTarimaDTO = {
-        estatus: 'COMPLETA',
+        estatus,
         fechaRegistro: getMexicoLocalISOString(),
         tipo: data.tipo,
         cantidad: data.cantidad,
@@ -231,55 +173,7 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
       onSuccess?.();
     } catch (error) {
       toast.error('Error al guardar la(s) tarima(s)');
-      console.error('Error al guardar las tarimas completas:', error);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
-  const handleSubmitParcial = async (data: TarimaFormData) => {
-    // Validar cantidad de cajas del pedido
-    const validacionPedido = validarCantidadPedido(data.cantidad, data.cantidadTarimas);
-    if (!validacionPedido.isValid) {
-      toast.error(validacionPedido.message);
-      return;
-    }
-    
-    // Validar límite de clasificación
-    if (onValidate) {
-      console.log('Validando tarima - pesoTotal:', pesoTotal);
-      const validation = onValidate(pesoTotal);
-      console.log('Resultado validación:', validation);
-      if (!validation.isValid) {
-        toast.error(validation.message);
-        return;
-      }
-      if (validation.message) {
-        toast.warning(validation.message);
-      }
-    }
-
-    try {
-      setIsSubmitting(true);
-      const tarimasData: CreateTarimaDTO = {
-        estatus: 'PARCIAL',
-        fechaRegistro: getMexicoLocalISOString(),
-        tipo: data.tipo,
-        cantidad: data.cantidad,
-        peso: data.peso,
-        upc: data.upc || undefined,
-        observaciones: data.observaciones || undefined,
-        idClasificacion: clasificacionId,
-        idPedidoCliente: data.idPedidoCliente || undefined,
-        cantidadTarimas: data.cantidadTarimas,
-      };
-      await TarimasService.crearTarima(tarimasData);
-      toast.success('Tarima(s) guardada(s) correctamente');
-      onClose();
-      onSuccess?.();
-    } catch (error) {
-      toast.error('Error al guardar la(s) tarima(s)');
-      console.error('Error al guardar las tarimas parciales:', error);
+      console.error('Error al guardar las tarimas:', error);
     } finally {
       setIsSubmitting(false);
     }
@@ -289,22 +183,24 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
     onClose();
   };
 
-  const pesoTotal = form.watch('cantidad') * form.watch('peso') * form.watch('cantidadTarimas');
-  
+  const { cantidad, peso, cantidadTarimas, tipo } = form.watch();
+  const pesoTotal = cantidad * peso * cantidadTarimas;
+
   // Función para validar cantidad de cajas del pedido
   const validarCantidadPedido = (cantidad: number, cantidadTarimas: number) => {
     if (!pedidoSeleccionadoLocal) return { isValid: true, message: '' };
-    
+    if (pedidoSeleccionadoLocal.cantidad === 0) return { isValid: true, message: '' };
+
     const cantidadTotal = cantidad * cantidadTarimas;
     const cantidadDisponible = pedidoSeleccionadoLocal.cantidad;
-    
+
     if (cantidadTotal > cantidadDisponible) {
       return {
         isValid: false,
         message: `La cantidad total de cajas (${cantidadTotal}) excede la cantidad disponible del pedido (${cantidadDisponible} cajas)`
       };
     }
-    
+
     return { isValid: true, message: '' };
   };
 
@@ -313,29 +209,29 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
       <DialogContent className="sm:max-w-[600px] max-h-[90vh] p-0 overflow-y-auto">
         <div className="p-6">
           <DialogHeader className="space-y-4">
-            <HeaderContainer>
-              <TitleContainer>
-                <Package className="h-5 w-5 text-blue-600" />
+            <div className="flex items-center justify-between pr-4">
+              <div className="flex items-center gap-2">
+                <Package className="h-5 w-5 text-primary" />
                 <DialogTitle>{tarima ? 'Editar Tarima' : 'Nueva Tarima'}</DialogTitle>
-              </TitleContainer>
-            </HeaderContainer>
+              </div>
+            </div>
             <DialogDescription>
-              {tarima 
+              {tarima
                 ? 'Modifica la información de la tarima.'
                 : 'Registra una nueva tarima en la clasificación.'
               }
             </DialogDescription>
           </DialogHeader>
-          
+
           <Form {...form}>
             <form className="space-y-4">
               {/* Información básica */}
-              <FormSection>
-                <SectionTitle>
+              <div className="border border-border rounded-lg p-4 mb-4 bg-muted">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Package className="h-4 w-4" />
                   Información Básica
-                </SectionTitle>
-                <FormGrid>
+                </h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField
                     control={form.control}
                     name="tipo"
@@ -400,55 +296,52 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
                       </FormItem>
                     )}
                   />
-                </FormGrid>
-              </FormSection>
+                </div>
+              </div>
 
               {/* Selección de Pedido Cliente */}
-              <FormSection>
-                
+              <div className="border border-border rounded-lg p-4 mb-4 bg-muted">
                 <FormField
                   control={form.control}
                   name="idPedidoCliente"
                   render={({ field }) => (
                     <FormItem>
                       <SelectorPedidos
-                        tipo={form.watch('tipo')}
+                        tipo={tipo}
                         idProducto={idProducto}
                         value={field.value || 0}
-                                                 onValueChange={(value) => {
-                           if (value === 0) {
-                             // Sin asignar
-                             field.onChange(undefined);
-                             form.setValue('peso', 0);
-                           } else {
-                             field.onChange(value);
-                           }
-                         }}
-                         onPedidoSelect={(pedido) => {
-                           setPedidoSeleccionadoLocal(pedido);
-                           if (pedido) {
-                             form.setValue('peso', pedido.pesoCajaCliente);
-                           } else {
-                             form.setValue('peso', 0);
-                           }
-                         }}
-                        disabled={!form.watch('tipo')}
+                        onValueChange={(value) => {
+                          if (value === 0) {
+                            // Sin asignar
+                            field.onChange(undefined);
+                            form.setValue('peso', 0);
+                          } else {
+                            field.onChange(value);
+                          }
+                        }}
+                        onPedidoSelect={(pedido) => {
+                          setPedidoSeleccionadoLocal(pedido);
+                          if (pedido) {
+                            form.setValue('peso', pedido.pesoCajaCliente);
+                          } else {
+                            form.setValue('peso', 0);
+                          }
+                        }}
+                        disabled={!tipo}
                       />
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </FormSection>
-
-
+              </div>
 
               {/* Detalles del contenido */}
-              <FormSection>
-                <SectionTitle>
+              <div className="border border-border rounded-lg p-4 mb-4 bg-muted">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Package className="h-4 w-4" />
                   Contenido de la Tarima
-                </SectionTitle>
-                <FormGrid>
+                </h3>
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <FormField
                     control={form.control}
                     name="cantidad"
@@ -470,7 +363,7 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
                       </FormItem>
                     )}
                   />
-                  
+
                   <FormField
                     control={form.control}
                     name="peso"
@@ -492,74 +385,74 @@ export const TarimaForm: React.FC<TarimaFormProps> = ({
                       </FormItem>
                     )}
                   />
-                </FormGrid>
-                
-                                 {/* Resumen calculado */}
-                 <div className="mt-4 p-3 bg-blue-50 border border-blue-200 rounded-md">
-                   <div className="text-sm font-medium text-blue-900">
-                     Resumen: {form.watch('cantidad')} cajas × {form.watch('peso')} kg × {form.watch('cantidadTarimas')} tarimas = {pesoTotal.toFixed(2)} kg total
-                   </div>
-                   {pedidoSeleccionadoLocal && (
-                     <div className="text-sm text-blue-700 mt-2">
-                       <strong>Pedido seleccionado:</strong> {pedidoSeleccionadoLocal.cantidad} cajas disponibles
-                     </div>
-                   )}
-                 </div>
-              </FormSection>
+                </div>
+
+                {/* Resumen calculado */}
+                <div className="mt-4 p-4 bg-primary/5 border border-primary/20 rounded-md">
+                  <div className="text-sm font-medium text-foreground">
+                    Resumen: {cantidad} cajas × {peso} kg × {cantidadTarimas} tarimas = {pesoTotal.toFixed(2)} kg total
+                  </div>
+                  {pedidoSeleccionadoLocal ? (
+                    <div className="text-sm text-muted-foreground mt-2">
+                      <strong>Pedido seleccionado:</strong> {pedidoSeleccionadoLocal.cantidad} cajas disponibles
+                    </div>
+                  ) : null}
+                </div>
+              </div>
 
               {/* Observaciones */}
-              <FormSection>
-                <SectionTitle>
+              <div className="border border-border rounded-lg p-4 mb-4 bg-muted">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
                   <Info className="h-4 w-4" />
                   Observaciones (Opcional)
-                </SectionTitle>
+                </h3>
                 <FormField
                   control={form.control}
                   name="observaciones"
                   render={({ field }) => (
                     <FormItem>
                       <FormControl>
-                        <Textarea 
+                        <Textarea
                           placeholder="Observaciones adicionales..."
                           className="resize-none"
                           rows={2}
-                          {...field} 
+                          {...field}
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </FormSection>
-              
-                             <DialogFooter className="mt-6 flex gap-2">
-                 <Button 
-                   type="button"
-                   className="bg-white border-2 border-green-500 text-green-700 hover:bg-green-50 hover:border-green-600 font-medium transition-colors duration-200" 
-                   disabled={isSubmitting}
-                   onClick={form.handleSubmit(handleSubmitCompleta)}
-                 >
-                   <Save className="h-4 w-4 mr-2" />
-                   {isSubmitting ? 'Guardando...' : 'Guardar Completa'}
-                 </Button>
-                 <Button 
-                   type="button"
-                   className="bg-white border-2 border-blue-500 text-blue-700 hover:bg-blue-50 hover:border-blue-600 font-medium transition-colors duration-200" 
-                   disabled={isSubmitting}
-                   onClick={form.handleSubmit(handleSubmitParcial)}
-                 >
-                   <Save className="h-4 w-4 mr-2" />
-                   {isSubmitting ? 'Guardando...' : 'Guardar Parcial'}
-                 </Button>
-                 <Button type="button" variant="outline" onClick={handleCancel}>
-                   <X className="h-4 w-4 mr-2" />
-                   Cancelar
-                 </Button>
-               </DialogFooter>
+              </div>
+
+              <DialogFooter className="mt-6 flex gap-2">
+                <Button
+                  type="button"
+                  className="bg-white border-2 border-green-500 text-green-700 hover:bg-green-50 hover:border-green-600 font-medium transition-colors duration-200"
+                  disabled={isSubmitting}
+                  onClick={form.handleSubmit((data) => handleSubmitForm(data, 'COMPLETA'))}
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {isSubmitting ? 'Guardando...' : 'Guardar Completa'}
+                </Button>
+                <Button
+                  type="button"
+                  className="bg-white border-2 border-primary text-blue-700 hover:bg-primary/10 hover:border-primary font-medium transition-colors duration-200"
+                  disabled={isSubmitting}
+                  onClick={form.handleSubmit((data) => handleSubmitForm(data, 'PARCIAL'))}
+                >
+                  <Save className="h-4 w-4 mr-2" />
+                  {isSubmitting ? 'Guardando...' : 'Guardar Parcial'}
+                </Button>
+                <Button type="button" variant="outline" onClick={handleCancel}>
+                  <X className="h-4 w-4 mr-2" />
+                  Cancelar
+                </Button>
+              </DialogFooter>
             </form>
           </Form>
         </div>
       </DialogContent>
     </Dialog>
   );
-}; 
+};

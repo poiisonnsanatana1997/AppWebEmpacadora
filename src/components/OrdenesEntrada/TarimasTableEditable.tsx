@@ -606,7 +606,7 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
           />
         </div>
         <div className="flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-200 rounded-md">
-          <Plus className="h-4 w-4 text-blue-600" />
+          <Plus className="h-4 w-4 text-primary" />
           <span className="text-sm font-medium text-blue-700">
             {tarimas.length} tarima{tarimas.length !== 1 ? 's' : ''} agregada{tarimas.length !== 1 ? 's' : ''}
           </span>
@@ -790,7 +790,7 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
                     type="text"
                     value={formatNumber(calcTara(newTarima.cantidadCajas || 0, newTarima.pesoPorCaja || 0))}
                     readOnly
-                    className="w-full bg-gray-100"
+                    className="w-full bg-muted"
                   />
                 </Td>
                 <Td>
@@ -838,7 +838,7 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
                       newTarima.pesoPatin || 0
                     ))}
                     readOnly
-                    className="w-full bg-gray-100"
+                    className="w-full bg-muted"
                   />
                 </Td>
                 <Td>
@@ -928,7 +928,7 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
                     type="text"
                     value={formatNumber(tarima.pesoTara || 0)}
                     readOnly
-                    className="w-full bg-gray-100"
+                    className="w-full bg-muted"
                   />
                 </Td>
                 <Td $even={idx % 2 === 0}>
@@ -963,7 +963,7 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
                     type="text"
                     value={formatNumber(tarima.pesoNeto || 0)}
                     readOnly
-                    className="w-full bg-gray-100"
+                    className="w-full bg-muted"
                   />
                 </Td>
                 <Td $even={idx % 2 === 0}>

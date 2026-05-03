@@ -323,7 +323,7 @@ export const SucursalFormModal: React.FC<SucursalFormModalProps> = ({
           <div className="sticky top-0 z-10 bg-white border-b px-4 py-3 rounded-t-xl">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Building2 className="h-5 w-5 text-blue-600" />
+                <Building2 className="h-5 w-5 text-primary" />
                 <div>
                   <h3 className="font-semibold text-lg">{title}</h3>
                   <p className="text-sm text-muted-foreground">{description}</p>
@@ -360,7 +360,7 @@ export const SucursalFormModal: React.FC<SucursalFormModalProps> = ({
       <DialogContent className="sm:max-w-[500px] max-h-[90vh]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-blue-600" />
+            <Building2 className="h-5 w-5 text-primary" />
             {title}
           </DialogTitle>
           <DialogDescription>

@@ -272,7 +272,7 @@ export default function ClasificacionOrdenEntrada() {
     <div className="max-w-7xl mx-auto">
       <Toaster richColors position="top-right" />
       {/* Header con información del pedido */}
-      <ClasificacionHeader 
+      <ClasificacionHeader
         orden={{
           codigo: orden.codigo,
           estatus: orden.estado,
@@ -283,7 +283,6 @@ export default function ClasificacionOrdenEntrada() {
             variedad: orden.producto?.variedad
           }
         }}
-        clasificaciones={clasificaciones}
       />
 
       {/* Errores de validación para finalización - Compacto y responsivo */}
@@ -303,7 +302,7 @@ export default function ClasificacionOrdenEntrada() {
             ))}
           </div>
           {tiposClasificados.length > 0 && (
-            <div className="mt-2 text-xs sm:text-sm text-gray-600">
+            <div className="mt-2 text-xs sm:text-sm text-muted-foreground">
               <span className="font-medium">Tipos clasificados:</span>{' '}
               <span className="break-words">{tiposClasificados.join(', ')}</span>
             </div>
@@ -380,7 +379,7 @@ export default function ClasificacionOrdenEntrada() {
               <div className="flex flex-wrap gap-4">
                 {/* Botones de gestión según el estado */}
                 {estaFinalizada ? (
-                  <div className="text-sm text-gray-500 italic">
+                  <div className="text-sm text-muted-foreground italic">
                     Clasificación finalizada - No se pueden agregar más elementos
                   </div>
                 ) : progreso >= 99.9 && puedeFinalizar ? (
@@ -399,21 +398,21 @@ export default function ClasificacionOrdenEntrada() {
                     </Button>
                     <Button
                       onClick={handleGestionarTarimasParciales}
-                      className="flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 font-medium text-sm transition-colors duration-200"
+                      className="flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-border text-foreground hover:bg-muted hover:border-border font-medium text-sm transition-colors duration-200"
                     >
                       <Package className="h-4 w-4" />
                       Tarimas Parciales
                     </Button>
                     <Button
                       onClick={handleCrearMerma}
-                      className="flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 font-medium text-sm transition-colors duration-200"
+                      className="flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-border text-foreground hover:bg-muted hover:border-border font-medium text-sm transition-colors duration-200"
                     >
                       <AlertTriangle className="h-4 w-4" />
                       Agregar Merma
                     </Button>
                     <Button
                       onClick={handleCrearRetorno}
-                      className="flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 hover:border-gray-400 font-medium text-sm transition-colors duration-200"
+                      className="flex items-center gap-2 px-4 py-2 rounded-md bg-white border border-border text-foreground hover:bg-muted hover:border-border font-medium text-sm transition-colors duration-200"
                     >
                       <RotateCcw className="h-4 w-4" />
                       Agregar Retorno

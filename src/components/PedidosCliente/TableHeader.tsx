@@ -16,13 +16,13 @@ export const TableHeader: React.FC<TableHeaderProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.3 }}
-      className="p-4 sm:p-6 border-b border-gray-200 bg-gray-50"
+      className="p-4 sm:p-6 border-b border-border bg-muted"
     >
       <div className="flex items-center justify-between gap-3">
         <motion.h2
           initial={{ opacity: 0, x: -20 }}
           animate={{ opacity: 1, x: 0 }}
-          className="text-lg sm:text-xl font-semibold text-gray-900 flex items-center gap-2"
+          className="text-lg sm:text-xl font-semibold text-foreground flex items-center gap-2"
         >
           <ShoppingCart className="w-5 h-5 sm:w-6 sm:h-6 text-blue-700 flex-shrink-0" strokeWidth={2} />
           <span className="truncate">Pedidos Cliente</span>

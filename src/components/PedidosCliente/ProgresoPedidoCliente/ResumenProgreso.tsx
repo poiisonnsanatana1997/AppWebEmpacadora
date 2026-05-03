@@ -19,7 +19,7 @@ interface ResumenProgresoProps {
 export const ResumenProgreso: React.FC<ResumenProgresoProps> = ({ progreso }) => {
   const getProgressIcon = (porcentaje: number) => {
     if (porcentaje >= 90) return <CheckCircle className="h-5 w-5 text-green-600" />;
-    if (porcentaje >= 70) return <TrendingUp className="h-5 w-5 text-blue-600" />;
+    if (porcentaje >= 70) return <TrendingUp className="h-5 w-5 text-primary" />;
     if (porcentaje >= 50) return <Clock className="h-5 w-5 text-yellow-600" />;
     return <AlertCircle className="h-5 w-5 text-red-600" />;
   };
@@ -107,7 +107,7 @@ export const ResumenProgreso: React.FC<ResumenProgresoProps> = ({ progreso }) =>
             <Package className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{progreso.tarimas.length}</div>
+            <div className="text-2xl font-bold text-primary">{progreso.tarimas.length}</div>
             <p className="text-xs text-muted-foreground">
               Tarimas en el pedido
             </p>

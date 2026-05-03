@@ -24,8 +24,8 @@ export const CrearPedidoCliente: React.FC = () => {
       
       {/* Título compacto con ícono */}
       <div className="flex items-center gap-2 mb-4">
-        <PackagePlus className="h-6 w-6 text-blue-600" />
-        <h1 className="text-xl font-bold text-gray-800">
+        <PackagePlus className="h-6 w-6 text-primary" />
+        <h1 className="text-xl font-bold text-foreground">
           Crear Nuevo Pedido
         </h1>
       </div>

@@ -163,16 +163,9 @@ export const ReportesExportables: React.FC<ReportesExportablesProps> = ({ datos 
     abrirModalConfiguracion,
     cerrarModalConfiguracion,
     cargarOpcionesFiltros,
-    generarReporte: generarReporteEspecifico
+    generarReporte: generarReporteEspecifico,
+    limpiarFeedback
   } = useReportesEspecificos();
-
-  /**
-   * Limpia el estado de éxito
-   */
-  const limpiarEstadoExito = () => {
-    // Simular limpiar el estado (en un caso real, esto vendría del hook)
-    window.location.reload();
-  };
 
 
   /**
@@ -229,7 +222,7 @@ export const ReportesExportables: React.FC<ReportesExportablesProps> = ({ datos 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          <CloseButton onClick={limpiarEstadoExito}>
+          <CloseButton onClick={limpiarFeedback}>
             <X size={14} />
           </CloseButton>
           <SuccessContainer>
@@ -249,7 +242,7 @@ export const ReportesExportables: React.FC<ReportesExportablesProps> = ({ datos 
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3 }}
         >
-          <CloseButton onClick={limpiarEstadoExito}>
+          <CloseButton onClick={limpiarFeedback}>
             <X size={14} />
           </CloseButton>
           <FeedbackHeader>

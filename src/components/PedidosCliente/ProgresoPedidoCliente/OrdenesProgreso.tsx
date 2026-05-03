@@ -17,6 +17,7 @@ import {
   CheckCircle
 } from 'lucide-react';
 import type { OrdenPedidoClienteResponseDTO } from '@/types/PedidoCliente/ordenPedidoCliente.types';
+import { TipoBadge } from '../TipoBadge';
 
 interface OrdenesProgresoProps {
   ordenes: OrdenPedidoClienteResponseDTO[];
@@ -24,19 +25,6 @@ interface OrdenesProgresoProps {
 }
 
 export const OrdenesProgreso: React.FC<OrdenesProgresoProps> = ({ ordenes, cajasSurtidasPorOrden }) => {
-  const getTipoBadge = (tipo: string) => {
-    return (
-      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-        tipo === 'XL' ? 'bg-purple-100 text-purple-800' :
-        tipo === 'L' ? 'bg-blue-100 text-blue-800' :
-        tipo === 'M' ? 'bg-green-100 text-green-800' :
-        tipo === 'S' ? 'bg-orange-100 text-orange-800' :
-        'bg-red-100 text-red-800'
-      }`}>
-        {tipo}
-      </span>
-    );
-  };
 
   if (ordenes.length === 0) {
     return (
@@ -113,7 +101,7 @@ export const OrdenesProgreso: React.FC<OrdenesProgresoProps> = ({ ordenes, cajas
                     #{orden.id}
                   </TableCell>
                   <TableCell>
-                    {getTipoBadge(orden.tipo)}
+                    <TipoBadge tipo={orden.tipo} />
                   </TableCell>
                   <TableCell>
                     {orden.cantidad ? orden.cantidad.toLocaleString() : '-'}

@@ -1,6 +1,8 @@
 import api from '../api/axios';
 import { UsuarioDto, CrearUsuarioDto, ActualizarUsuarioDto } from '@/types/Usuarios/usuarios.type';
 
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 /**
  * Interfaz para los errores del servicio de usuarios
  */
@@ -67,7 +69,6 @@ export const usuariosService = {
       }
 
       // Validar formato de email
-      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       if (!emailRegex.test(usuario.email)) {
         throw {
           message: 'Formato de email inválido',

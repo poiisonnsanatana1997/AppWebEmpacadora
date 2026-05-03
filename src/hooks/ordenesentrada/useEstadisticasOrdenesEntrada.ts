@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect } from 'react';
 import { EstadisticasOrdenesEntradaService } from '@/services/estadisticasOrdenesEntrada.service';
 import { DashboardEstadisticasDto } from '@/types/OrdenesEntrada/estadisticas.types';
+import { logError, logger } from '@/utils/logger';
 
 /**
  * Hook personalizado para gestionar las estadísticas del dashboard de Órdenes de Entrada
@@ -33,7 +34,7 @@ export const useEstadisticasOrdenesEntrada = (
       setEstadisticas(data);
       setUltimaActualizacion(new Date());
     } catch (err: any) {
-      console.error('Error al cargar estadísticas:', err);
+      logError('Error al cargar estadísticas', err);
       if (err?.response?.status !== 401) {
         setError('Error al cargar las estadísticas. Usando valores por defecto.');
       }
@@ -54,7 +55,7 @@ export const useEstadisticasOrdenesEntrada = (
       setError(null);
     } catch (err) {
       // No establecer error en refresh silencioso
-      console.warn('Error en refresh silencioso de estadísticas:', err);
+      logger.warn('Error en refresh silencioso de estadísticas');
     }
   }, []);
 
@@ -66,7 +67,7 @@ export const useEstadisticasOrdenesEntrada = (
       await EstadisticasOrdenesEntradaService.refrescarEstadisticas();
       await cargarEstadisticas();
     } catch (err) {
-      console.error('Error al invalidar cache:', err);
+      logError('Error al invalidar cache', err);
     }
   }, [cargarEstadisticas]);
 

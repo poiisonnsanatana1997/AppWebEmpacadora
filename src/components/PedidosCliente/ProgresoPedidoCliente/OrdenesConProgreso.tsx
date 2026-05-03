@@ -17,6 +17,7 @@ import {
   Package,
 } from 'lucide-react';
 import type { OrdenPedidoClienteResponseDTO } from '@/types/PedidoCliente/ordenPedidoCliente.types';
+import { TipoBadge } from '../TipoBadge';
 
 interface OrdenesConProgresoProps {
   ordenes: OrdenPedidoClienteResponseDTO[];
@@ -24,23 +25,10 @@ interface OrdenesConProgresoProps {
 }
 
 export const OrdenesConProgreso: React.FC<OrdenesConProgresoProps> = ({ ordenes, cajasSurtidasPorOrden }) => {
-  const getTipoBadge = (tipo: string) => {
-    return (
-      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-        tipo === 'XL' ? 'bg-purple-100 text-purple-800' :
-        tipo === 'L' ? 'bg-blue-100 text-blue-800' :
-        tipo === 'M' ? 'bg-green-100 text-green-800' :
-        tipo === 'S' ? 'bg-orange-100 text-orange-800' :
-        'bg-red-100 text-red-800'
-      }`}>
-        {tipo}
-      </span>
-    );
-  };
 
   const getCumplimientoIcon = (porcentaje: number) => {
     if (porcentaje >= 100) return <CheckCircle className="h-4 w-4 text-green-600" />;
-    if (porcentaje >= 70) return <TrendingUp className="h-4 w-4 text-blue-600" />;
+    if (porcentaje >= 70) return <TrendingUp className="h-4 w-4 text-primary" />;
     if (porcentaje >= 50) return <Clock className="h-4 w-4 text-yellow-600" />;
     if (porcentaje > 0) return <AlertTriangle className="h-4 w-4 text-orange-600" />;
     return <AlertTriangle className="h-4 w-4 text-red-600" />;
@@ -113,7 +101,7 @@ export const OrdenesConProgreso: React.FC<OrdenesConProgresoProps> = ({ ordenes,
                 return (
                   <TableRow key={orden.id}>
                     <TableCell className="font-medium">#{orden.id}</TableCell>
-                    <TableCell>{getTipoBadge(orden.tipo)}</TableCell>
+                    <TableCell><TipoBadge tipo={orden.tipo} /></TableCell>
                     <TableCell>
                       {orden.producto ? (
                         <div className="flex flex-col">
@@ -167,23 +155,23 @@ export const OrdenesConProgreso: React.FC<OrdenesConProgresoProps> = ({ ordenes,
                   {/* Header: ID, Tipo y Estado */}
                   <div className="flex items-start justify-between">
                     <div className="space-y-1">
-                      <div className="text-xs text-gray-600">ID</div>
-                      <div className="font-semibold text-slate-700">#{orden.id}</div>
+                      <div className="text-xs text-muted-foreground">ID</div>
+                      <div className="font-semibold text-foreground">#{orden.id}</div>
                     </div>
                     <div className="flex flex-col items-end gap-2">
-                      {getTipoBadge(orden.tipo)}
+                      <TipoBadge tipo={orden.tipo} />
                       {getEstadoBadge(cajasSurtidas, cantidadRequerida)}
                     </div>
                   </div>
 
                   {/* Producto */}
                   <div>
-                    <div className="text-xs text-gray-600">Producto</div>
-                    <div className="font-medium text-slate-800">
+                    <div className="text-xs text-muted-foreground">Producto</div>
+                    <div className="font-medium text-foreground">
                       {orden.producto ? orden.producto.nombre : 'Sin producto'}
                     </div>
                     {orden.producto && (
-                      <div className="text-xs text-slate-500">
+                      <div className="text-xs text-muted-foreground">
                         {orden.producto.codigo} - {orden.producto.variedad}
                       </div>
                     )}
@@ -192,7 +180,7 @@ export const OrdenesConProgreso: React.FC<OrdenesConProgresoProps> = ({ ordenes,
                   {/* Progreso */}
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-gray-600">Progreso de Surtido</span>
+                      <span className="text-muted-foreground">Progreso de Surtido</span>
                       <div className="flex items-center gap-1">
                         {getCumplimientoIcon(porcentajeSurtido)}
                         <span className="font-medium">{porcentajeSurtido}%</span>
@@ -200,8 +188,13 @@ export const OrdenesConProgreso: React.FC<OrdenesConProgresoProps> = ({ ordenes,
                     </div>
 
                     {/* Barra de progreso */}
-                    <div className="w-full bg-gray-200 rounded-full h-2">
+                    <div className="w-full bg-muted rounded-full h-2">
                       <div
+                        role="progressbar"
+                        aria-valuenow={porcentajeSurtido}
+                        aria-valuemin={0}
+                        aria-valuemax={100}
+                        aria-label={`Progreso de surtido: ${porcentajeSurtido}%`}
                         className={`h-2 rounded-full transition-all ${
                           porcentajeSurtido >= 100 ? 'bg-green-600' :
                           porcentajeSurtido >= 70 ? 'bg-blue-600' :
@@ -217,19 +210,19 @@ export const OrdenesConProgreso: React.FC<OrdenesConProgresoProps> = ({ ordenes,
                   {/* Cantidades */}
                   <div className="grid grid-cols-3 gap-3 pt-2 border-t">
                     <div>
-                      <div className="text-xs text-gray-600">Requeridas</div>
-                      <div className="text-sm font-medium text-slate-700">
+                      <div className="text-xs text-muted-foreground">Requeridas</div>
+                      <div className="text-sm font-medium text-foreground">
                         {cantidadRequerida.toLocaleString()}
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-600">Surtidas</div>
+                      <div className="text-xs text-muted-foreground">Surtidas</div>
                       <div className="text-sm font-medium text-green-600">
                         {cajasSurtidas.toLocaleString()}
                       </div>
                     </div>
                     <div>
-                      <div className="text-xs text-gray-600">Faltantes</div>
+                      <div className="text-xs text-muted-foreground">Faltantes</div>
                       <div className="text-sm font-medium text-red-600">
                         {cajasFaltantes.toLocaleString()}
                       </div>

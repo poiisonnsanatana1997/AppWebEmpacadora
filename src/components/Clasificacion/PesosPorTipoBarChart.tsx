@@ -53,7 +53,7 @@ export const PesosPorTipoBarChart: React.FC<PesosPorTipoBarChartProps> = ({ peso
       </ResponsiveContainerAny>
       <div className="mt-4 text-center font-bold text-xl">
         <span>Total: </span>
-        <span className="text-blue-600 font-extrabold">{total.toFixed(2)} kg</span>
+        <span className="text-primary font-extrabold">{total.toFixed(2)} kg</span>
       </div>
     </div>
   );

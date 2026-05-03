@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { EstadoTarimaPedidoBadge } from '@/components/ui/status-badges';
 import {
   Table,
   TableBody,
@@ -16,59 +16,24 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import type { TarimaProgresoDTO } from '@/types/PedidoCliente/pedidoCliente.types';
+import { TipoBadge } from '../TipoBadge';
 
 interface TarimasAsignadasProps {
   tarimas: TarimaProgresoDTO[];
 }
 
 export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) => {
-  // Calcular totales de cantidad y peso
-  const calcularTotales = () => {
+  const { totalCantidad, totalPeso } = useMemo(() => {
     let totalCantidad = 0;
     let totalPeso = 0;
-
     tarimas.forEach(tarima => {
       tarima.tarimasClasificaciones.forEach(clasificacion => {
         totalCantidad += clasificacion.cantidad || 0;
         totalPeso += clasificacion.peso || 0;
       });
     });
-
     return { totalCantidad, totalPeso };
-  };
-
-  const { totalCantidad, totalPeso } = calcularTotales();
-
-  const getEstatusBadge = (estatus: string) => {
-    const estatusConfig = {
-      'Disponible': 'bg-green-50 text-green-700 border-green-200',
-      'En Uso': 'bg-blue-50 text-blue-700 border-blue-200',
-      'Asignada': 'bg-orange-50 text-orange-700 border-orange-200',
-      'Completada': 'bg-purple-50 text-purple-700 border-purple-200',
-    };
-
-    const className = estatusConfig[estatus as keyof typeof estatusConfig] || estatusConfig['Disponible'];
-
-    return (
-      <Badge variant="outline" className={className}>
-        {estatus}
-      </Badge>
-    );
-  };
-
-  const getTipoBadge = (tipo: string) => {
-    return (
-      <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-        tipo === 'XL' ? 'bg-purple-100 text-purple-800' :
-        tipo === 'L' ? 'bg-blue-100 text-blue-800' :
-        tipo === 'M' ? 'bg-green-100 text-green-800' :
-        tipo === 'S' ? 'bg-orange-100 text-orange-800' :
-        'bg-red-100 text-red-800'
-      }`}>
-        {tipo}
-      </span>
-    );
-  };
+  }, [tarimas]);
 
   const getEstatusIcon = (estatus: string) => {
     if (estatus === 'Completada') return <CheckCircle className="h-4 w-4 text-purple-600" />;
@@ -124,9 +89,9 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
                         )}
                       </TableCell>
                       <TableCell className="text-center">
-                        {getTipoBadge(clasificacion.tipo)}
+                        <TipoBadge tipo={clasificacion.tipo} />
                       </TableCell>
-                      <TableCell className="text-right font-medium text-blue-600">
+                      <TableCell className="text-right font-medium text-primary">
                         {(clasificacion.cantidad || 0).toLocaleString()}
                       </TableCell>
                       <TableCell className="text-right font-medium text-green-600">
@@ -135,7 +100,7 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-2">
                           {getEstatusIcon(tarima.estatus)}
-                          {getEstatusBadge(tarima.estatus)}
+                          <EstadoTarimaPedidoBadge estado={tarima.estatus} />
                         </div>
                       </TableCell>
                     </TableRow>
@@ -157,7 +122,7 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
                       <TableCell className="text-center">
                         <div className="flex items-center justify-center gap-2">
                           {getEstatusIcon(tarima.estatus)}
-                          {getEstatusBadge(tarima.estatus)}
+                          <EstadoTarimaPedidoBadge estado={tarima.estatus} />
                         </div>
                       </TableCell>
                     </TableRow>
@@ -170,7 +135,7 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
         <div className="mt-4 pt-4 border-t flex items-center justify-end gap-6 text-sm">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">Total Cajas:</span>
-            <span className="font-semibold text-blue-600">{totalCantidad.toLocaleString()}</span>
+            <span className="font-semibold text-primary">{totalCantidad.toLocaleString()}</span>
           </div>
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground">Total Peso:</span>
@@ -189,29 +154,29 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
                     {/* Header: Código y Estado */}
                     <div className="flex items-start justify-between">
                       <div className="space-y-1">
-                        <div className="text-xs text-gray-600">Código Tarima</div>
-                        <div className="font-semibold font-mono text-slate-700">{tarima.codigo}</div>
+                        <div className="text-xs text-muted-foreground">Código Tarima</div>
+                        <div className="font-semibold font-mono text-foreground">{tarima.codigo}</div>
                         {tarima.upc && (
-                          <div className="text-xs font-mono text-slate-500">UPC: {tarima.upc}</div>
+                          <div className="text-xs font-mono text-muted-foreground">UPC: {tarima.upc}</div>
                         )}
                       </div>
                       <div className="flex flex-col items-end gap-2">
-                        {getTipoBadge(clasificacion.tipo)}
+                        <TipoBadge tipo={clasificacion.tipo} />
                         <div className="flex items-center gap-1">
                           {getEstatusIcon(tarima.estatus)}
-                          {getEstatusBadge(tarima.estatus)}
+                          <EstadoTarimaPedidoBadge estado={tarima.estatus} />
                         </div>
                       </div>
                     </div>
 
                     {/* Producto */}
                     <div>
-                      <div className="text-xs text-gray-600">Producto</div>
-                      <div className="font-medium text-slate-800">
+                      <div className="text-xs text-muted-foreground">Producto</div>
+                      <div className="font-medium text-foreground">
                         {clasificacion.producto ? clasificacion.producto.nombre : 'Sin producto'}
                       </div>
                       {clasificacion.producto && (
-                        <div className="text-xs text-slate-500">
+                        <div className="text-xs text-muted-foreground">
                           {clasificacion.producto.codigo} - {clasificacion.producto.variedad}
                         </div>
                       )}
@@ -220,13 +185,13 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
                     {/* Cantidades */}
                     <div className="grid grid-cols-2 gap-3 pt-2 border-t">
                       <div>
-                        <div className="text-xs text-gray-600">Cantidad</div>
-                        <div className="text-sm font-medium text-blue-600">
+                        <div className="text-xs text-muted-foreground">Cantidad</div>
+                        <div className="text-sm font-medium text-primary">
                           {(clasificacion.cantidad || 0).toLocaleString()}
                         </div>
                       </div>
                       <div>
-                        <div className="text-xs text-gray-600">Peso</div>
+                        <div className="text-xs text-muted-foreground">Peso</div>
                         <div className="text-sm font-medium text-green-600">
                           {clasificacion.peso ? `${clasificacion.peso.toFixed(2)} kg` : '-'}
                         </div>
@@ -240,15 +205,15 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
                   <div className="space-y-3">
                     <div className="flex items-start justify-between">
                       <div className="space-y-1">
-                        <div className="text-xs text-gray-600">Código Tarima</div>
-                        <div className="font-semibold font-mono text-slate-700">{tarima.codigo}</div>
+                        <div className="text-xs text-muted-foreground">Código Tarima</div>
+                        <div className="font-semibold font-mono text-foreground">{tarima.codigo}</div>
                         {tarima.upc && (
-                          <div className="text-xs font-mono text-slate-500">UPC: {tarima.upc}</div>
+                          <div className="text-xs font-mono text-muted-foreground">UPC: {tarima.upc}</div>
                         )}
                       </div>
                       <div className="flex items-center gap-1">
                         {getEstatusIcon(tarima.estatus)}
-                        {getEstatusBadge(tarima.estatus)}
+                        <EstadoTarimaPedidoBadge estado={tarima.estatus} />
                       </div>
                     </div>
                     <div className="text-sm text-muted-foreground">Sin producto asignado</div>
@@ -260,7 +225,7 @@ export const TarimasAsignadas: React.FC<TarimasAsignadasProps> = ({ tarimas }) =
         {/* Totales Móvil */}
         <div className="mt-4 pt-4 border-t grid grid-cols-2 gap-3">
           <div className="text-center p-3 bg-blue-50 rounded-lg">
-            <div className="text-xs text-blue-600">Total Cajas</div>
+            <div className="text-xs text-primary">Total Cajas</div>
             <div className="text-lg font-semibold text-blue-700">{totalCantidad.toLocaleString()}</div>
           </div>
           <div className="text-center p-3 bg-green-50 rounded-lg">

@@ -1,96 +1,259 @@
 import { useState, useEffect } from "react"
-import styled from "styled-components"
+import styled, { keyframes } from "styled-components"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { useNavigate } from "react-router-dom"
 import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
-import { Form, FormControl, FormField, FormItem, FormMessage as BaseFormMessage } from "../components/ui/form"
+import { Form, FormControl, FormField, FormItem } from "../components/ui/form"
 import { Lock, Loader2, Eye, EyeOff, AlertCircle, User } from "lucide-react"
 import { AuthError } from "../api/auth"
 import { motion, AnimatePresence, easeOut } from "framer-motion"
 import { useAuth } from "../contexts/AuthContext"
 import logo from '/images/LogoEmpacadora.jpg'
 
-// Page container
-const LoginContainer = styled.div`
+// ── Tokens ───────────────────────────────────────────────
+const T = {
+  ink1:         '#1c1917',
+  ink2:         '#57534e',
+  ink3:         '#a8a29e',
+  surface:      '#fafaf9',
+  surfaceInput: '#f0f0ef',
+  borderStd:    'rgba(0,0,0,0.10)',
+  borderFocus:  '#16a34a',
+  brandDark:    '#0f2419',
+  brandAccent:  '#16a34a',
+  brandLight:   '#bbf7d0',
+  brandMuted:   'rgba(187,247,208,0.45)',
+  error:        '#dc2626',
+  errorBg:      'rgba(220,38,38,0.08)',
+  errorBorder:  'rgba(220,38,38,0.25)',
+}
+
+// ── Keyframes ────────────────────────────────────────────
+const spin = keyframes`
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+`
+
+// ── Layout ───────────────────────────────────────────────
+const PageWrapper = styled.div`
   display: flex;
-  justify-content: center;
-  align-items: center;
   min-height: 100vh;
-  background: #F0F7FF;
-  padding: 1rem;
-  position: relative;
-`
+  background: ${T.brandDark};
+  overflow: hidden;
 
-const LoginCard = styled.div`
-  background: white;
-  padding: clamp(1.5rem, 5vw, 2.5rem);
-  border-radius: clamp(0.5rem, 2vw, 0.75rem);
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  width: 100%;
-  max-width: min(90vw, 400px);
-  margin: auto;
-`
-
-const LogoContainer = styled.div`
-  position: absolute;
-  top: clamp(1rem, 3vw, 2rem);
-  left: clamp(1rem, 3vw, 2rem);
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  z-index: 10;
-
-  img {
-    height: clamp(30px, 5vw, 40px);
-    width: auto;
+  @media (max-width: 767px) {
+    flex-direction: column;
   }
 `
 
-const Title = styled.h1`
-  color: #1a1a1a;
-  text-align: center;
-  margin-bottom: 0.5rem;
-  font-size: clamp(1.25rem, 4vw, 1.5rem);
+const BrandPanel = styled(motion.div)`
+  flex: 0 0 42%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 3rem;
+  position: relative;
+  overflow: hidden;
+
+  /* Diamond grid — evoca redes de clasificación */
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255,255,255,0.025) 0px,
+      rgba(255,255,255,0.025) 1px,
+      transparent 1px,
+      transparent 48px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(255,255,255,0.025) 0px,
+      rgba(255,255,255,0.025) 1px,
+      transparent 1px,
+      transparent 48px
+    );
+
+  /* Círculo decorativo inferior */
+  &::after {
+    content: '';
+    position: absolute;
+    bottom: -100px;
+    right: -100px;
+    width: 360px;
+    height: 360px;
+    border-radius: 50%;
+    background: rgba(22,163,74,0.07);
+    pointer-events: none;
+  }
+
+  @media (max-width: 767px) {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.75rem 1.5rem;
+  }
+`
+
+const BrandCenter = styled.div`
+  display: flex;
+  flex-direction: column;
+  margin: auto 0;
+
+  @media (max-width: 767px) {
+    flex-direction: row;
+    align-items: center;
+    gap: 0.875rem;
+    margin: 0;
+  }
+`
+
+const LogoMark = styled.div`
+  width: 60px;
+  height: 60px;
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1px solid rgba(187,247,208,0.18);
+  margin-bottom: 2rem;
+  background: rgba(255,255,255,0.06);
+  flex-shrink: 0;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (max-width: 767px) {
+    width: 38px;
+    height: 38px;
+    border-radius: 9px;
+    margin-bottom: 0;
+  }
+`
+
+const BrandName = styled.h2`
+  font-size: 1.5rem;
   font-weight: 600;
+  color: ${T.brandLight};
+  letter-spacing: -0.025em;
+  margin: 0 0 0.625rem;
+  line-height: 1.2;
+
+  @media (max-width: 767px) {
+    font-size: 1rem;
+    margin: 0;
+  }
 `
 
-const Subtitle = styled.p`
-  color: #666;
-  text-align: center;
-  margin-bottom: clamp(1.5rem, 4vw, 2rem);
-  font-size: clamp(0.813rem, 2.5vw, 0.875rem);
+const BrandTagline = styled.p`
+  font-size: 0.875rem;
+  color: ${T.brandMuted};
+  line-height: 1.6;
+  max-width: 240px;
+  margin: 0;
+
+  @media (max-width: 767px) {
+    display: none;
+  }
 `
 
-const FormSection = styled.div`
-  margin-bottom: clamp(0.75rem, 2vw, 1rem);
+const BrandFooter = styled.div`
+  @media (max-width: 767px) {
+    display: none;
+  }
+`
+
+const BrandVersion = styled.span`
+  font-size: 0.6875rem;
+  color: rgba(187,247,208,0.25);
+  letter-spacing: 0.04em;
+`
+
+// ── Form panel ───────────────────────────────────────────
+const FormPanel = styled(motion.div)`
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: ${T.surface};
+  padding: 3rem 2rem;
+  border-radius: 20px 0 0 20px;
+
+  @media (max-width: 767px) {
+    border-radius: 20px 20px 0 0;
+    padding: 2.5rem 1.5rem 3rem;
+    align-items: flex-start;
+  }
+`
+
+const FormContainer = styled.div`
+  width: 100%;
+  max-width: 360px;
+`
+
+const FormHeader = styled.div`
+  margin-bottom: 2.5rem;
+`
+
+const AccessLabel = styled.p`
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: ${T.brandAccent};
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin: 0 0 0.5rem;
+`
+
+const FormTitle = styled.h1`
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: ${T.ink1};
+  letter-spacing: -0.03em;
+  line-height: 1.15;
+  margin: 0;
+`
+
+// ── Fields ───────────────────────────────────────────────
+const FieldGroup = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+  margin-bottom: 1.5rem;
+`
+
+const FieldLabel = styled.label`
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: ${T.ink2};
+  margin-bottom: 0.375rem;
+  letter-spacing: 0.01em;
 `
 
 const InputWrapper = styled.div`
   position: relative;
-  margin-bottom: 0.5rem;
-  width: 100%;
 `
 
 const InputIcon = styled.div`
   position: absolute;
-  left: 1rem;
+  left: 0.875rem;
   top: 50%;
   transform: translateY(-50%);
-  color: #666;
+  color: ${T.ink3};
   display: flex;
   align-items: center;
-  justify-content: center;
+  pointer-events: none;
 
   svg {
-    width: clamp(14px, 4vw, 16px);
-    height: clamp(14px, 4vw, 16px);
+    width: 15px;
+    height: 15px;
   }
 `
 
-const PasswordToggleButton = styled.button`
+const PasswordToggle = styled.button`
   position: absolute;
   right: 0.75rem;
   top: 50%;
@@ -99,177 +262,118 @@ const PasswordToggleButton = styled.button`
   border: none;
   padding: 0.25rem;
   cursor: pointer;
-  color: #666;
+  color: ${T.ink3};
   display: flex;
   align-items: center;
-  justify-content: center;
-  z-index: 2;
-  width: 24px;
-  height: 24px;
   border-radius: 4px;
-  transition: all 0.2s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 
   &:hover {
-    color: #2563eb;
-    background-color: rgba(37, 99, 235, 0.1);
-  }
-
-  &:active {
-    background-color: rgba(37, 99, 235, 0.2);
+    color: ${T.ink1};
+    background: rgba(0,0,0,0.05);
   }
 
   svg {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
   }
 `
 
 const StyledInput = styled(Input)`
-  padding-left: 3rem;
-  background-color: white;
-  border: 1px solid #e0e0e0;
-  color: #1a1a1a;
-  height: clamp(2.5rem, 7vw, 2.75rem);
-  font-size: clamp(0.813rem, 2.5vw, 0.875rem);
-  border-radius: 0.375rem;
+  padding-left: 2.75rem;
+  background: ${T.surfaceInput};
+  border: 1px solid ${T.borderStd};
+  color: ${T.ink1};
+  height: 44px;
+  font-size: 0.875rem;
+  border-radius: 8px;
   width: 100%;
-  transition: all 0.2s ease;
-  
+  box-shadow: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+
   &:focus {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.1);
+    outline: none;
+    border-color: ${T.borderFocus};
+    box-shadow: 0 0 0 3px rgba(22,163,74,0.12);
+    background: white;
   }
-  
+
   &::placeholder {
-    color: #999;
-    font-size: clamp(0.813rem, 2.5vw, 0.875rem);
+    color: ${T.ink3};
+    font-size: 0.875rem;
   }
 
   &.error {
-    border-color: #dc2626;
+    border-color: ${T.error};
     &:focus {
-      box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.1);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.10);
     }
   }
 `
 
-const LoadingSpinner = styled(motion.div)`
-  display: inline-flex;
-  margin-right: 8px;
-  svg {
-    animation: spin 1s linear infinite;
-    @keyframes spin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-  }
+const FieldError = styled.p`
+  font-size: 0.75rem;
+  color: ${T.error};
+  margin: 0.375rem 0 0;
 `
 
-const ButtonText = styled(motion.span)`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-`
-
-const LoginButton = styled(Button)`
-  width: 100%;
-  background: #2563eb;
-  color: white;
-  font-weight: 500;
-  height: clamp(2.5rem, 7vw, 2.75rem);
-  font-size: clamp(0.813rem, 2.5vw, 0.875rem);
-  border-radius: 0.375rem;
-  transition: all 0.2s ease;
-  position: relative;
-  overflow: hidden;
-  
-  &:hover {
-    background: #1d4ed8;
-  }
-  
-  &:disabled {
-    background: #93c5fd;
-    cursor: not-allowed;
-    opacity: 1;
-  }
-`
-
-
-const OrDivider = styled.div`
+const ErrorBanner = styled(motion.div)`
+  background: ${T.errorBg};
+  border: 1px solid ${T.errorBorder};
+  color: ${T.error};
+  padding: 0.625rem 0.875rem;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+  font-size: 0.8125rem;
   display: flex;
   align-items: center;
-  margin: clamp(1.25rem, 3vw, 1.5rem) 0;
-  color: #666;
-  font-size: clamp(0.688rem, 2vw, 0.75rem);
-  
-  &::before, &::after {
-    content: "";
-    flex: 1;
-    height: 1px;
-    background: #e0e0e0;
-  }
-  
-  &::before {
-    margin-right: 1rem;
-  }
-  
-  &::after {
-    margin-left: 1rem;
-  }
-`
-
-const StyledFormMessage = styled(BaseFormMessage)`
-  color: #dc2626;
-  font-size: clamp(0.688rem, 2vw, 0.75rem);
-  margin-top: 0.25rem;
-  margin-left: 0.25rem;
-  display: block;
-`
-
-const ErrorMessage = styled.div`
-  background-color: rgba(220, 38, 38, 0.1);
-  border: 1px solid #dc2626;
-  color: #dc2626;
-  padding: clamp(0.625rem, 2vw, 0.75rem);
-  border-radius: 0.375rem;
-  margin-bottom: 1rem;
-  text-align: center;
-  font-size: clamp(0.813rem, 2.5vw, 0.875rem);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 0.5rem;
 
   svg {
-    width: clamp(14px, 4vw, 16px);
-    height: clamp(14px, 4vw, 16px);
+    flex-shrink: 0;
+    width: 15px;
+    height: 15px;
   }
 `
 
-// Form schema
+const SpinningLoader = styled(Loader2)`
+  animation: ${spin} 0.85s linear infinite;
+`
+
+const SubmitButton = styled(Button)`
+  width: 100%;
+  background: ${T.brandAccent};
+  color: white;
+  font-weight: 500;
+  height: 44px;
+  font-size: 0.875rem;
+  border-radius: 8px;
+  letter-spacing: 0.01em;
+  gap: 0.5rem;
+  transition: background 0.15s ease;
+
+  &:hover:not(:disabled) {
+    background: #15803d;
+  }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+`
+
+// ── Schema ───────────────────────────────────────────────
 const formSchema = z.object({
-  username: z.string()
-    .min(1, {
-      message: "El nombre de usuario es requerido",
-    }),
+  username: z.string().min(1, { message: "El nombre de usuario es requerido" }),
   password: z.string()
-    .min(1, {
-      message: "La contraseña es requerida",
-    })
-    .min(6, {
-      message: "La contraseña debe tener al menos 6 caracteres",
-    })
-    .max(50, {
-      message: "La contraseña no puede tener más de 50 caracteres",
-    }),
+    .min(1, { message: "La contraseña es requerida" })
+    .min(6, { message: "La contraseña debe tener al menos 6 caracteres" })
+    .max(50, { message: "La contraseña no puede tener más de 50 caracteres" }),
 })
 
 type FormValues = z.infer<typeof formSchema>
 
-const MotionLogo = motion(LogoContainer)
-const MotionInput = motion(InputWrapper)
-
+// ── Component ────────────────────────────────────────────
 export default function Login() {
   const navigate = useNavigate()
   const { login, isAuthenticated, user } = useAuth()
@@ -277,7 +381,6 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
 
-  // Redirigir automáticamente si ya está autenticado
   useEffect(() => {
     if (isAuthenticated && user) {
       console.log('Login - Usuario ya autenticado, redirigiendo a home...')
@@ -287,10 +390,7 @@ export default function Login() {
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
-      username: "",
-      password: "",
-    },
+    defaultValues: { username: "", password: "" },
   })
 
   const onSubmit = async (data: FormValues) => {
@@ -302,10 +402,9 @@ export default function Login() {
       console.log('Iniciando login...')
       const response = await login(data.username, data.password)
       console.log('Login exitoso:', response)
-      
+
       if (response && response.token) {
         console.log('Token recibido, redirigiendo a home...')
-        // Pequeño delay para asegurar que el estado se actualice
         setTimeout(() => {
           console.log('Ejecutando navegación a /home...')
           navigate('/home', { replace: true })
@@ -314,16 +413,10 @@ export default function Login() {
     } catch (error: any) {
       console.error('Error en login:', error)
       const authError = error as AuthError
-      
+
       if (authError.code === 'INVALID_CREDENTIALS') {
-        form.setError('username', { 
-          type: 'manual', 
-          message: 'Usuario o contraseña incorrectos' 
-        })
-        form.setError('password', { 
-          type: 'manual', 
-          message: 'Usuario o contraseña incorrectos' 
-        })
+        form.setError('username', { type: 'manual', message: 'Usuario o contraseña incorrectos' })
+        form.setError('password', { type: 'manual', message: 'Usuario o contraseña incorrectos' })
       } else {
         setErrorMessage(authError.message || 'Error al iniciar sesión')
       }
@@ -332,186 +425,133 @@ export default function Login() {
     }
   }
 
-  const inputVariants = {
-    hidden: { opacity: 0, x: -20 },
-    visible: (i: number) => ({
-      opacity: 1,
-      x: 0,
-      transition: {
-        delay: i * 0.15,
-        duration: 0.5,
-        ease: easeOut
-      }
-    })
-  }
-
-  const logoVariants = {
-    hidden: { opacity: 0, y: -20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        duration: 0.6,
-        ease: easeOut
-      }
-    }
-  }
-
   return (
-    <LoginContainer>
-      <MotionLogo
-        initial="hidden"
-        animate="visible"
-        variants={logoVariants}
+    <PageWrapper>
+      {/* ── Panel de marca ─────────────────────────────── */}
+      <BrandPanel
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.5, ease: easeOut }}
       >
-        <img src={logo} alt="Empacadora" />
-      </MotionLogo>
-      
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
+        <BrandCenter>
+          <LogoMark>
+            <img src={logo} alt="Empacadora" />
+          </LogoMark>
+          <div>
+            <BrandName>Empacadora</BrandName>
+            <BrandTagline>
+              Sistema integral de control y gestión de empaque.
+            </BrandTagline>
+          </div>
+        </BrandCenter>
+        <BrandFooter>
+          <BrandVersion>v1.0 — Solo usuarios autorizados</BrandVersion>
+        </BrandFooter>
+      </BrandPanel>
+
+      {/* ── Panel de formulario ────────────────────────── */}
+      <FormPanel
+        initial={{ opacity: 0, x: 20 }}
+        animate={{ opacity: 1, x: 0 }}
+        transition={{ duration: 0.45, delay: 0.1, ease: easeOut }}
       >
-        <LoginCard>
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 0.2, duration: 0.4 }}
-          >
-            <Title>Iniciar sesión</Title>
-            <Subtitle>Sistema integral de control y gestión de empaque.</Subtitle>
-          </motion.div>
+        <FormContainer>
+          <FormHeader>
+            <AccessLabel>Acceso al sistema</AccessLabel>
+            <FormTitle>Iniciar sesión</FormTitle>
+          </FormHeader>
 
           <AnimatePresence>
             {errorMessage && (
-              <motion.div
-                initial={{ opacity: 0, y: -10 }}
+              <ErrorBanner
+                initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                transition={{ duration: 0.3 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.2 }}
               >
-                <ErrorMessage>
-                  <AlertCircle size={16} />
-                  {errorMessage}
-                </ErrorMessage>
-              </motion.div>
+                <AlertCircle />
+                {errorMessage}
+              </ErrorBanner>
             )}
           </AnimatePresence>
 
           <Form {...form}>
-            <form onSubmit={(e) => {
-              e.preventDefault();
-              form.handleSubmit(onSubmit)(e);
-            }} noValidate>
-              <FormSection>
+            <form
+              onSubmit={(e) => { e.preventDefault(); form.handleSubmit(onSubmit)(e) }}
+              noValidate
+            >
+              <FieldGroup>
+                {/* Usuario */}
                 <FormField
                   control={form.control}
                   name="username"
                   render={({ field }) => (
                     <FormItem>
+                      <FieldLabel htmlFor="username">Usuario</FieldLabel>
                       <FormControl>
-                        <MotionInput
-                          variants={inputVariants}
-                          initial="hidden"
-                          animate="visible"
-                          custom={0}
-                        >
-                          <InputIcon>
-                            <User size={16} />
-                          </InputIcon>
-                          <StyledInput 
-                            className={form.formState.errors[field.name] ? 'error' : ''}
-                            placeholder="Nombre de usuario" 
-                            {...field} 
+                        <InputWrapper>
+                          <InputIcon><User /></InputIcon>
+                          <StyledInput
+                            id="username"
+                            placeholder="Nombre de usuario"
+                            className={form.formState.errors.username ? 'error' : ''}
+                            {...field}
                           />
-                        </MotionInput>
+                        </InputWrapper>
                       </FormControl>
-                      <StyledFormMessage>{form.formState.errors[field.name]?.message}</StyledFormMessage>
+                      {form.formState.errors.username && (
+                        <FieldError>{form.formState.errors.username.message}</FieldError>
+                      )}
                     </FormItem>
                   )}
                 />
-              </FormSection>
 
-              <FormSection>
+                {/* Contraseña */}
                 <FormField
                   control={form.control}
                   name="password"
                   render={({ field }) => (
                     <FormItem>
+                      <FieldLabel htmlFor="password">Contraseña</FieldLabel>
                       <FormControl>
-                        <MotionInput
-                          variants={inputVariants}
-                          initial="hidden"
-                          animate="visible"
-                          custom={1}
-                        >
-                          <InputIcon>
-                            <Lock size={16} />
-                          </InputIcon>
-                          <StyledInput 
-                            type={showPassword ? "text" : "password"} 
-                            placeholder="Contraseña" 
-                            className={form.formState.errors[field.name] ? 'error' : ''}
-                            {...field} 
+                        <InputWrapper>
+                          <InputIcon><Lock /></InputIcon>
+                          <StyledInput
+                            id="password"
+                            type={showPassword ? "text" : "password"}
+                            placeholder="Contraseña"
+                            className={form.formState.errors.password ? 'error' : ''}
+                            {...field}
                           />
-                          <PasswordToggleButton
+                          <PasswordToggle
                             type="button"
                             onClick={() => setShowPassword(!showPassword)}
                             aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                           >
-                            {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
-                          </PasswordToggleButton>
-                        </MotionInput>
+                            {showPassword ? <EyeOff /> : <Eye />}
+                          </PasswordToggle>
+                        </InputWrapper>
                       </FormControl>
-                      <StyledFormMessage>{form.formState.errors[field.name]?.message}</StyledFormMessage>
+                      {form.formState.errors.password && (
+                        <FieldError>{form.formState.errors.password.message}</FieldError>
+                      )}
                     </FormItem>
                   )}
                 />
-              </FormSection>
+              </FieldGroup>
 
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3, duration: 0.4 }}
-              >
-                <LoginButton 
-                  type="submit" 
-                  disabled={isLoading}
-                  as={motion.button}
-                  whileHover={{ scale: isLoading ? 1 : 1.02 }}
-                  whileTap={{ scale: isLoading ? 1 : 0.98 }}
-                >
-                  <ButtonText
-                    initial={false}
-                    animate={{
-                      opacity: 1,
-                      scale: 1,
-                      transition: { duration: 0.2 }
-                    }}
-                  >
-                    {isLoading ? (
-                      <>
-                        <LoadingSpinner
-                          initial={{ opacity: 0, scale: 0.5 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.5 }}
-                        >
-                          <Loader2 size={16} />
-                        </LoadingSpinner>
-                        Iniciando sesión...
-                      </>
-                    ) : (
-                      "Comenzar"
-                    )}
-                  </ButtonText>
-                </LoginButton>
-              </motion.div>
+              <SubmitButton type="submit" disabled={isLoading}>
+                {isLoading ? (
+                  <>
+                    <SpinningLoader size={15} />
+                    Iniciando sesión...
+                  </>
+                ) : "Ingresar"}
+              </SubmitButton>
             </form>
-
-            <OrDivider>Solo usuarios registrados v1.0</OrDivider>
           </Form>
-        </LoginCard>
-      </motion.div>
-    </LoginContainer>
+        </FormContainer>
+      </FormPanel>
+    </PageWrapper>
   )
 }

@@ -105,12 +105,12 @@ export const PedidoClienteWizard: React.FC = () => {
   return (
     <div className="space-y-4">
       {/* Progress Section */}
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 space-y-3">
+      <div className="bg-primary/5 border border-primary/20 rounded-lg p-4 space-y-3">
         {/* Progress Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-blue-800">Progreso: {Math.round(progress)}%</h3>
-            <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-800">
+            <h3 className="text-sm font-semibold text-primary">Progreso: {Math.round(progress)}%</h3>
+            <Badge variant="secondary" className="text-xs bg-primary/10 text-primary">
               Paso {currentStepIndex + 1} de {steps.length}
             </Badge>
           </div>
@@ -131,8 +131,8 @@ export const PedidoClienteWizard: React.FC = () => {
                   ${isCompleted 
                     ? 'bg-green-500 border-green-500 text-white' 
                     : isCurrent 
-                      ? 'bg-blue-500 border-blue-500 text-white'
-                      : 'bg-gray-100 border-gray-300 text-gray-500'
+                      ? 'bg-blue-500 border-primary text-white'
+                      : 'bg-muted border-border text-muted-foreground'
                   }
                 `}>
                   {isCompleted ? (
@@ -143,12 +143,12 @@ export const PedidoClienteWizard: React.FC = () => {
                 </div>
                 <span className={`
                   text-xs font-medium hidden sm:block
-                  ${isCurrent ? 'text-blue-800' : isCompleted ? 'text-green-700' : 'text-gray-500'}
+                  ${isCurrent ? 'text-blue-800' : isCompleted ? 'text-green-700' : 'text-muted-foreground'}
                 `}>
                   {step.label}
                 </span>
                 {index < steps.length - 1 && (
-                  <div className="w-4 h-px bg-gray-300 hidden sm:block" />
+                  <div className="w-4 h-px bg-muted hidden sm:block" />
                 )}
               </div>
             );
@@ -167,12 +167,12 @@ export const PedidoClienteWizard: React.FC = () => {
       )}
 
       {/* Step Content */}
-      <div className="bg-white border border-gray-200 rounded-lg p-4 shadow-sm">
+      <div className="bg-white border border-border rounded-lg p-4 shadow-sm">
         {renderStep()}
       </div>
 
       {/* Navigation Buttons */}
-      <div className="bg-gray-50 border border-gray-200 rounded-lg p-4">
+      <div className="bg-muted border border-border rounded-lg p-4">
         <div className="flex items-center justify-between">
           <Button
             variant="outline"
@@ -184,22 +184,36 @@ export const PedidoClienteWizard: React.FC = () => {
             Anterior
           </Button>
 
-          <Button
-            onClick={handleNext}
-            disabled={isLoading}
-            className="flex items-center gap-2"
-          >
-            {isLastStep ? (
-              <>
-                {isLoading ? 'Creando...' : 'Crear Pedido'}
-              </>
-            ) : (
-              <>
-                Siguiente
+          <div className="flex items-center gap-2">
+            {wizardState.currentStep === 'ordenes' && (
+              <Button
+                variant="ghost"
+                onClick={handleNext}
+                disabled={isLoading}
+                className="flex items-center gap-2 text-muted-foreground"
+              >
+                Omitir
                 <ChevronRight className="h-4 w-4" />
-              </>
+              </Button>
             )}
-          </Button>
+
+            <Button
+              onClick={handleNext}
+              disabled={isLoading}
+              className="flex items-center gap-2"
+            >
+              {isLastStep ? (
+                <>
+                  {isLoading ? 'Creando...' : 'Crear Pedido'}
+                </>
+              ) : (
+                <>
+                  Siguiente
+                  <ChevronRight className="h-4 w-4" />
+                </>
+              )}
+            </Button>
+          </div>
         </div>
       </div>
     </div>

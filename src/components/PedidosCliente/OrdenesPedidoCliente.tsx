@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { useForm } from 'react-hook-form';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { useForm, UseFormReturn } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import {
@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { type OrdenData } from '@/schemas/pedidoClienteWizardSchema';
 import { ProductoDto } from '@/types/Productos/productos.types';
+import { TipoBadge } from './TipoBadge';
 
 // Schema para agregar nueva orden
 const agregarOrdenSchema = z.object({
@@ -52,6 +53,147 @@ const tiposOrden = [
 
 const PAGE_SIZE_OPTIONS = [10, 20, 30, 40, 50];
 
+// ============================================
+// FormularioOrden extraído al nivel de módulo para evitar remounts
+// ============================================
+interface FormularioOrdenProps {
+  editingIndex: number | null;
+  addOrderForm: UseFormReturn<z.infer<typeof agregarOrdenSchema>>;
+  onSubmit: (data: z.infer<typeof agregarOrdenSchema>) => void;
+  onCancel: () => void;
+  productos: ProductoDto[];
+}
+
+const FormularioOrden = React.memo<FormularioOrdenProps>(({
+  editingIndex,
+  addOrderForm,
+  onSubmit,
+  onCancel,
+  productos,
+}) => (
+  <Card className="h-fit w-80 hidden lg:block">
+    <CardHeader className="pb-3">
+      <div className="flex items-center justify-between">
+        <CardTitle className="text-lg">
+          {editingIndex !== null ? 'Editar Orden' : 'Agregar Nueva Orden'}
+        </CardTitle>
+        <Button variant="ghost" size="sm" onClick={onCancel} className="h-8 w-8 p-0">
+          <X className="h-4 w-4" />
+        </Button>
+      </div>
+    </CardHeader>
+    <CardContent>
+      <Form {...addOrderForm}>
+        <form onSubmit={addOrderForm.handleSubmit(onSubmit)} className="space-y-4">
+          <div className="space-y-4">
+            <FormField
+              control={addOrderForm.control}
+              name="tipo"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tipo *</FormLabel>
+                  <Select onValueChange={field.onChange} value={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona el tipo" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {tiposOrden.map((tipo) => (
+                        <SelectItem key={tipo.value} value={tipo.value}>
+                          {tipo.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={addOrderForm.control}
+              name="idProducto"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Producto *</FormLabel>
+                  <Select onValueChange={(value) => field.onChange(Number(value))} value={field.value ? field.value.toString() : ''}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Selecciona el producto" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {productos.filter(p => p.activo).map((producto) => (
+                        <SelectItem key={producto.id} value={producto.id.toString()}>
+                          <div className="flex flex-col">
+                            <span className="font-medium">{producto.nombre}</span>
+                            <span className="text-xs text-muted-foreground">
+                              {producto.codigo} | {producto.variedad}
+                            </span>
+                          </div>
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={addOrderForm.control}
+              name="cantidad"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Cajas *</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="number"
+                      placeholder="0"
+                      value={field.value || ''}
+                      onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 0)}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={addOrderForm.control}
+              name="peso"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Peso (kg)</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="0.0"
+                      value={field.value === 0 ? '' : field.value}
+                      onChange={(e) => {
+                        const value = e.target.value;
+                        if (value === '' || /^\d*\.?\d*$/.test(value)) {
+                          field.onChange(value === '' ? 0 : Number(value));
+                        }
+                      }}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          </div>
+          <div className="flex flex-col gap-3 pt-3 border-t">
+            <Button type="submit" className="w-full">
+              {editingIndex !== null ? 'Actualizar Orden' : 'Agregar Orden'}
+            </Button>
+          </div>
+        </form>
+      </Form>
+    </CardContent>
+  </Card>
+));
+FormularioOrden.displayName = 'FormularioOrden';
+
 export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
   ordenes,
   productos,
@@ -68,16 +210,13 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
   const [pageSize, setPageSize] = useState(10);
   const [notification, setNotification] = useState<{ message: string; type: 'info' | 'success' } | null>(null);
 
-  // Detectar si es móvil
+  // Detectar si es móvil usando matchMedia (más eficiente que resize)
   useEffect(() => {
-    const checkIsMobile = () => {
-      setIsMobile(window.innerWidth < 1024);
-    };
-    
-    checkIsMobile();
-    window.addEventListener('resize', checkIsMobile);
-    
-    return () => window.removeEventListener('resize', checkIsMobile);
+    const mql = window.matchMedia('(max-width: 1023px)');
+    const onChange = () => setIsMobile(mql.matches);
+    mql.addEventListener('change', onChange);
+    setIsMobile(mql.matches);
+    return () => mql.removeEventListener('change', onChange);
   }, []);
 
   const addOrderForm = useForm<z.infer<typeof agregarOrdenSchema>>({
@@ -168,24 +307,25 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
     setNotification(null);
   };
 
-  const getProductoInfo = (idProducto: number) => {
-    const producto = productos.find(p => p.id === idProducto);
+  const productosMap = useMemo(
+    () => new Map(productos.map(p => [p.id, p])),
+    [productos]
+  );
+
+  const getProductoInfo = useCallback((idProducto: number) => {
+    const producto = productosMap.get(idProducto);
     if (!producto) return { nombre: 'Producto no encontrado', info: '', precio: 0 };
-    
     return {
       nombre: producto.nombre,
       info: `${producto.codigo} | ${producto.variedad}`,
-      precio: producto.precio
+      precio: producto.precio,
     };
-  };
+  }, [productosMap]);
 
-  const calcularTotal = () => {
-    return ordenes.reduce((total, orden) => {
-      const cantidad = orden.cantidad && orden.cantidad > 0 ? orden.cantidad : 0;
-      const peso = orden.peso && orden.peso > 0 ? orden.peso : 0;
-      return total + cantidad + peso;
-    }, 0);
-  };
+  const totalCajas = useMemo(
+    () => ordenes.reduce((total, orden) => total + (orden.cantidad && orden.cantidad > 0 ? orden.cantidad : 0), 0),
+    [ordenes]
+  );
 
   // Paginación manual
   const paginatedOrdenes = React.useMemo(() => {
@@ -197,17 +337,7 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
     {
       accessorKey: 'tipo',
       header: () => <span className="font-semibold">Tipo</span>,
-      cell: ({ row }) => (
-        <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${
-          row.original.tipo === 'XL' ? 'bg-purple-100 text-purple-800' :
-          row.original.tipo === 'L' ? 'bg-blue-100 text-blue-800' :
-          row.original.tipo === 'M' ? 'bg-green-100 text-green-800' :
-          row.original.tipo === 'S' ? 'bg-orange-100 text-orange-800' :
-          'bg-red-100 text-red-800'
-        }`}>
-          {row.original.tipo}
-        </span>
-      ),
+      cell: ({ row }) => <TipoBadge tipo={row.original.tipo} />,
     },
     {
       accessorKey: 'idProducto',
@@ -216,8 +346,8 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
         const productoInfo = getProductoInfo(row.original.idProducto);
         return (
           <div className="flex flex-col">
-            <span className="font-medium text-slate-800">{productoInfo.nombre}</span>
-            <span className="text-xs text-slate-500">{productoInfo.info}</span>
+            <span className="font-medium text-foreground">{productoInfo.nombre}</span>
+            <span className="text-xs text-muted-foreground">{productoInfo.info}</span>
           </div>
         );
       },
@@ -226,7 +356,7 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
       accessorKey: 'cantidad',
       header: () => <span className="font-semibold">Cajas</span>,
       cell: ({ row }) => (
-        <span className="text-slate-700">
+        <span className="text-foreground">
           {row.original.cantidad && row.original.cantidad > 0 ? row.original.cantidad : '-'}
         </span>
       ),
@@ -235,7 +365,7 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
       accessorKey: 'peso',
       header: () => <span className="font-semibold">Peso</span>,
       cell: ({ row }) => (
-        <span className="text-slate-700">
+        <span className="text-foreground">
           {row.original.peso && row.original.peso > 0 ? `${row.original.peso} kg` : '-'}
         </span>
       ),
@@ -256,7 +386,7 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
       enableSorting: false,
       enableColumnFilter: false,
     },
-  ], [productos, handleEdit, onEliminarOrden]);
+  ], [getProductoInfo, onEliminarOrden]);
 
   const table = useReactTable({
     data: paginatedOrdenes,
@@ -270,146 +400,9 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getSortedRowModel: getSortedRowModel(),
-    debugTable: false,
   });
 
   const totalPages = Math.ceil(ordenes.length / pageSize) || 1;
-
-  // Componente del formulario
-  const FormularioOrden = () => (
-    <Card className="h-fit w-80 hidden lg:block">
-      <CardHeader className="pb-3">
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-lg">
-            {editingIndex !== null ? 'Editar Orden' : 'Agregar Nueva Orden'}
-          </CardTitle>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={handleCancel}
-            className="h-8 w-8 p-0"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-      </CardHeader>
-      <CardContent>
-        <Form {...addOrderForm}>
-          <form onSubmit={addOrderForm.handleSubmit(handleSubmit)} className="space-y-4">
-            <div className="space-y-4">
-              <FormField
-                control={addOrderForm.control}
-                name="tipo"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Tipo *</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecciona el tipo" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {tiposOrden.map((tipo) => (
-                          <SelectItem key={tipo.value} value={tipo.value}>
-                            {tipo.label}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={addOrderForm.control}
-                name="idProducto"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Producto *</FormLabel>
-                    <Select onValueChange={(value) => field.onChange(Number(value))} value={field.value ? field.value.toString() : ''}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Selecciona el producto" />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {productos.filter(p => p.activo).map((producto) => (
-                          <SelectItem key={producto.id} value={producto.id.toString()}>
-                            <div className="flex flex-col">
-                              <span className="font-medium">{producto.nombre}</span>
-                              <span className="text-xs text-muted-foreground">
-                                {producto.codigo} | {producto.variedad}
-                              </span>
-                            </div>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={addOrderForm.control}
-                name="cantidad"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Cajas *</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="0"
-                        value={field.value || ''}
-                        onChange={(e) => field.onChange(e.target.value ? Number(e.target.value) : 0)}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={addOrderForm.control}
-                name="peso"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Peso (kg)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="text"
-                        inputMode="decimal"
-                        placeholder="0.0"
-                        value={field.value === 0 ? '' : field.value}
-                        onChange={(e) => {
-                          const value = e.target.value;
-                          if (value === '' || /^\d*\.?\d*$/.test(value)) {
-                            field.onChange(value === '' ? 0 : Number(value));
-                          }
-                        }}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <div className="flex flex-col gap-3 pt-3 border-t">
-              <Button 
-                type="submit" 
-                className="w-full"
-              >
-                {editingIndex !== null ? 'Actualizar Orden' : 'Agregar Orden'}
-              </Button>
-            </div>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
-  );
 
   return (
     <div className="space-y-4">
@@ -430,23 +423,23 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
       {/* Métricas y botón */}
       <div className="flex items-center justify-between">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg">
-            <div className="p-1.5 bg-blue-100 rounded-lg">
-              <Package className="h-4 w-4 text-blue-600" />
+          <div className="flex items-center gap-3 p-2 bg-muted rounded-lg">
+            <div className="p-1.5 bg-primary/10 rounded-lg">
+              <Package className="h-4 w-4 text-primary" />
             </div>
             <div>
-              <p className="text-sm text-gray-600">Total Órdenes</p>
-              <p className="text-lg font-semibold text-gray-900">{ordenes.length}</p>
+              <p className="text-sm text-muted-foreground">Total Órdenes</p>
+              <p className="text-lg font-semibold text-foreground">{ordenes.length}</p>
             </div>
           </div>
           
-          <div className="flex items-center gap-3 p-2 bg-gray-50 rounded-lg">
+          <div className="flex items-center gap-3 p-2 bg-muted rounded-lg">
             <div className="p-1.5 bg-green-100 rounded-lg">
               <Calculator className="h-4 w-4 text-green-600" />
             </div>
             <div>
-              <p className="text-sm text-gray-600">Total Cajas</p>
-              <p className="text-lg font-semibold text-gray-900">{calcularTotal()}</p>
+              <p className="text-sm text-muted-foreground">Total Cajas</p>
+              <p className="text-lg font-semibold text-foreground">{totalCajas}</p>
             </div>
           </div>
         </div>
@@ -472,13 +465,13 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
               </p>
             </div>
           )}
-          <div className="bg-white border border-gray-200 rounded-lg overflow-hidden">
+          <div className="bg-white border border-border rounded-lg overflow-hidden">
             <table className="w-full border-separate border-spacing-0 text-sm">
-              <thead className="bg-gray-50">
+              <thead className="bg-muted">
                 {table.getHeaderGroups().map(headerGroup => (
                   <tr key={headerGroup.id}>
                     {headerGroup.headers.map(header => (
-                      <th key={header.id} className="px-3 py-2 align-top text-left font-semibold text-slate-700 border-b border-gray-200">
+                      <th key={header.id} className="px-3 py-2 align-top text-left font-semibold text-foreground border-b border-border">
                         {flexRender(header.column.columnDef.header, header.getContext())}
                       </th>
                     ))}
@@ -490,18 +483,18 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
                   <tr>
                     <td colSpan={columns.length} className="h-32 text-center">
                       <div className="flex flex-col items-center justify-center space-y-2 py-6">
-                        <div className="bg-gray-50 rounded-full p-3">
-                          <Package className="h-6 w-6 text-gray-400" />
+                        <div className="bg-muted rounded-full p-3">
+                          <Package className="h-6 w-6 text-muted-foreground" />
                         </div>
-                        <p className="text-sm text-gray-500">No hay órdenes agregadas</p>
+                        <p className="text-sm text-muted-foreground">No hay órdenes agregadas</p>
                       </div>
                     </td>
                   </tr>
                 ) : (
                   table.getRowModel().rows.map(row => (
-                    <tr key={row.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <tr key={row.id} className="border-b border-border hover:bg-muted">
                       {row.getVisibleCells().map(cell => (
-                        <td key={cell.id} className="px-3 py-2 align-middle text-slate-700">
+                        <td key={cell.id} className="px-3 py-2 align-middle text-foreground">
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </td>
                       ))}
@@ -574,7 +567,15 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
         </div>
 
         {/* Formulario lateral (solo en escritorio) */}
-        {showForm && <FormularioOrden />}
+        {showForm && (
+          <FormularioOrden
+            editingIndex={editingIndex}
+            addOrderForm={addOrderForm}
+            onSubmit={handleSubmit}
+            onCancel={handleCancel}
+            productos={productos}
+          />
+        )}
       </div>
 
       {/* Modal para móvil */}

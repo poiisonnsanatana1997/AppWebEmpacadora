@@ -24,19 +24,18 @@ interface RetornosDetalleProps {
   disabled?: boolean;
 }
 
+const formatearFecha = (fecha: string) =>
+  new Date(fecha).toLocaleDateString('es-ES', {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+
 export const RetornosDetalle: React.FC<RetornosDetalleProps> = ({ retornos, lote, onDeleteRetorno, disabled = false }) => {
   const [retornoToDelete, setRetornoToDelete] = useState<RetornoDetalleDTO | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
-
-  const formatearFecha = (fecha: string) => {
-    return new Date(fecha).toLocaleDateString('es-ES', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
 
   const pesoTotal = retornos.reduce((total, retorno) => total + retorno.peso, 0);
 
@@ -74,7 +73,7 @@ export const RetornosDetalle: React.FC<RetornosDetalleProps> = ({ retornos, lote
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-gray-500 text-center py-4">No hay retornos registrados para este lote.</p>
+          <p className="text-muted-foreground text-center py-4">No hay retornos registrados para este lote.</p>
         </CardContent>
       </Card>
     );
@@ -97,14 +96,14 @@ export const RetornosDetalle: React.FC<RetornosDetalleProps> = ({ retornos, lote
       <CardContent>
         <div className="space-y-3">
           {retornos.map((retorno) => (
-            <div key={retorno.id} className="border rounded-lg p-3 bg-gray-50">
+            <div key={retorno.id} className="border rounded-lg p-4 bg-muted">
               <div className="flex items-center justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline">#{retorno.numero}</Badge>
                   <span className="font-semibold text-orange-600">{retorno.peso.toFixed(2)} kg</span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500">
+                  <span className="text-xs text-muted-foreground">
                     {formatearFecha(retorno.fechaRegistro)}
                   </span>
                   {!disabled && onDeleteRetorno && (
@@ -121,9 +120,9 @@ export const RetornosDetalle: React.FC<RetornosDetalleProps> = ({ retornos, lote
                 </div>
               </div>
               {retorno.observaciones && (
-                <p className="text-sm text-gray-700">{retorno.observaciones}</p>
+                <p className="text-sm text-foreground">{retorno.observaciones}</p>
               )}
-              <div className="text-xs text-gray-500 mt-1">
+              <div className="text-xs text-muted-foreground mt-1">
                 Registrado por: {retorno.usuarioRegistro}
               </div>
             </div>

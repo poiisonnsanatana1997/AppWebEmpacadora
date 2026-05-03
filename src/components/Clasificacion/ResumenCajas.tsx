@@ -36,7 +36,7 @@ const AnimatedNumber: React.FC<{ value: number; className?: string }> = ({ value
 export const ResumenCajas: React.FC<ResumenCajasProps> = ({ resumen, loading }) => {
   if (loading) {
     return (
-      <div className="flex items-center gap-2 p-2 bg-white/10 lg:bg-white/10 bg-gray-100 lg:text-white text-gray-600 rounded-md backdrop-blur-sm">
+      <div className="flex items-center gap-2 p-2 bg-white/10 lg:bg-white/10 bg-muted lg:text-white text-muted-foreground rounded-md backdrop-blur-sm">
         <Loader2 className="h-3 w-3 animate-spin" />
         <span className="text-xs">Cargando...</span>
       </div>
@@ -45,7 +45,7 @@ export const ResumenCajas: React.FC<ResumenCajasProps> = ({ resumen, loading }) 
 
   if (resumen.total === 0) {
     return (
-      <div className="flex items-center gap-2 p-2 bg-white/10 lg:bg-white/10 bg-gray-100 lg:text-white text-gray-600 rounded-md backdrop-blur-sm">
+      <div className="flex items-center gap-2 p-2 bg-white/10 lg:bg-white/10 bg-muted lg:text-white text-muted-foreground rounded-md backdrop-blur-sm">
         <Package className="h-3 w-3" />
         <span className="text-xs">Sin cajas</span>
       </div>
@@ -53,7 +53,7 @@ export const ResumenCajas: React.FC<ResumenCajasProps> = ({ resumen, loading }) 
   }
 
   return (
-    <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 p-2 lg:p-3 bg-white/10 lg:bg-white/10 bg-transparent lg:text-white text-gray-700 rounded-md backdrop-blur-sm">
+    <div className="flex flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 p-2 lg:p-3 bg-white/10 lg:bg-white/10 bg-transparent lg:text-white text-foreground rounded-md backdrop-blur-sm">
       {/* Estadísticas responsivas */}
       <div className="flex flex-wrap items-center gap-3 lg:gap-4">
         {tiposCaja.map((tipo) => {

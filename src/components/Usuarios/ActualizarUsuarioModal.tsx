@@ -1,7 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import * as z from 'zod';
 import { Edit3, Loader2 } from 'lucide-react';
 import {
   Dialog,
@@ -21,16 +20,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { UsuarioDto, UsuarioFormData } from '@/types/Usuarios/usuarios.type';
-
-const formSchema = z.object({
-  name: z.string().min(2, 'El nombre debe tener al menos 2 caracteres'),
-  email: z.string().email('Email inválido'),
-  phoneNumber: z.string().min(1, 'El número de teléfono es requerido'),
-  isActive: z.boolean(),
-});
-
-type FormValues = z.infer<typeof formSchema>;
+import type { UsuarioDto, UsuarioFormData } from '@/types/Usuarios/usuarios.type';
+import { actualizarUsuarioSchema, type ActualizarUsuarioFormData } from '@/schemas/usuariosSchema';
+import { logError } from '@/utils/logger';
 
 interface ActualizarUsuarioModalProps {
   isOpen: boolean;
@@ -39,16 +31,16 @@ interface ActualizarUsuarioModalProps {
   usuario: UsuarioDto;
 }
 
-export const ActualizarUsuarioModal: React.FC<ActualizarUsuarioModalProps> = ({
+export function ActualizarUsuarioModal({
   isOpen,
   onClose,
   onSubmit,
   usuario,
-}) => {
+}: ActualizarUsuarioModalProps) {
   const [isLoading, setIsLoading] = useState(false);
-  
-  const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+
+  const form = useForm<ActualizarUsuarioFormData>({
+    resolver: zodResolver(actualizarUsuarioSchema),
     defaultValues: {
       name: '',
       email: '',
@@ -57,7 +49,6 @@ export const ActualizarUsuarioModal: React.FC<ActualizarUsuarioModalProps> = ({
     },
   });
 
-  // Efecto para actualizar los valores del formulario cuando cambia el usuario
   useEffect(() => {
     if (isOpen && usuario) {
       form.reset({
@@ -69,16 +60,16 @@ export const ActualizarUsuarioModal: React.FC<ActualizarUsuarioModalProps> = ({
     }
   }, [isOpen, usuario, form]);
 
-  const handleSubmit = async (data: FormValues) => {
+  const handleSubmit = async (data: ActualizarUsuarioFormData) => {
     setIsLoading(true);
     try {
       await onSubmit({
         ...data,
         username: usuario.username,
-        roleId: 0, // TODO: Obtener el roleId del usuario
+        roleId: 0,
       } as UsuarioFormData);
-    } catch (error) {
-      console.error('Error al actualizar usuario:', error);
+    } catch (err) {
+      logError('Error al actualizar usuario', err);
     } finally {
       setIsLoading(false);
     }
@@ -89,7 +80,7 @@ export const ActualizarUsuarioModal: React.FC<ActualizarUsuarioModalProps> = ({
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
-            <Edit3 className="h-5 w-5 text-blue-600" />
+            <Edit3 className="h-5 w-5 text-primary" />
             Actualizar Usuario
           </DialogTitle>
           <DialogDescription>
@@ -178,4 +169,4 @@ export const ActualizarUsuarioModal: React.FC<ActualizarUsuarioModalProps> = ({
       </DialogContent>
     </Dialog>
   );
-}; 
+}

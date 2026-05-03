@@ -1,6 +1,6 @@
 // Importaciones
 // ============================================
-import React, { useMemo } from 'react';
+import React, { useMemo, lazy, Suspense } from 'react';
 import {
   useReactTable,
   getCoreRowModel,
@@ -16,6 +16,7 @@ import {
 // Componentes de UI
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { ActivoBadge } from '@/components/ui/status-badges';
 import {
   Tooltip,
   TooltipContent,
@@ -27,62 +28,40 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuLabel,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { FilterSelect } from './FilterSelect';
 import { FilterInput } from './FilterInput';
 
 // Iconos
-import { 
-  Edit2, 
-  ChevronDown, 
-  ChevronUp, 
-  ChevronsUpDown, 
-  Loader2, 
-  ZoomIn, 
-  PackageX, 
+import {
+  Edit2,
+  ChevronDown,
+  ChevronUp,
+  ChevronsUpDown,
+  Loader2,
+  ZoomIn,
+  PackageX,
   MoreHorizontal,
   Eye,
   Package
 } from 'lucide-react';
 
 // Utilidades y tipos
-import styled from 'styled-components';
 import { motion, AnimatePresence } from 'motion/react';
 import { ProductoDto } from '@/types/Productos/productos.types';
-import Lightbox from 'yet-another-react-lightbox';
 import 'yet-another-react-lightbox/styles.css';
 
-// Componentes Estilizados
-// ============================================
-const ImagePreview = styled.img`
-  width: 50px;
-  height: 50px;
-  object-fit: cover;
-  border-radius: 4px;
-  cursor: pointer;
-  transition: transform 0.2s;
+const Lightbox = lazy(() => import('yet-another-react-lightbox'));
 
-  &:hover {
-    transform: scale(1.05);
-  }
-`;
-
-const StatusBadge = styled(Badge)`
-  font-weight: 600;
-  transition: all 0.2s ease;
-  
-  &:hover {
-    transform: scale(1.05);
-  }
-`;
+// Formatter a nivel módulo — se instancia una sola vez
+const currencyFormatter = new Intl.NumberFormat('es-MX', { style: 'currency', currency: 'MXN' });
 
 // Función auxiliar para formatear valores
 const formatCellValue = (value: any, fallbackText: string = 'No disponible') => {
   if (value === null || value === undefined || value === '') {
     return (
-      <span className="text-gray-400 italic">
+      <span className="text-muted-foreground italic">
         {fallbackText}
       </span>
     );
@@ -128,18 +107,19 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
 
         return imageUrl ? (
           <div className="relative w-[50px] h-[50px]">
-            <ImagePreview 
+            <img
               src={imageUrl}
               alt={`Imagen de ${row.original.nombre}`}
               onClick={handleImageClick}
+              className="w-[50px] h-[50px] object-cover rounded cursor-pointer transition-transform hover:scale-105"
             />
             <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
               <ZoomIn className="h-6 w-6 text-white bg-black/50 rounded-full p-1" />
             </div>
           </div>
         ) : (
-          <div className="w-[50px] h-[50px] bg-gray-100 rounded-md flex items-center justify-center">
-            <span className="text-gray-400 text-xs">Sin imagen</span>
+          <div className="w-[50px] h-[50px] bg-muted rounded-md flex items-center justify-center">
+            <span className="text-muted-foreground text-xs">Sin imagen</span>
           </div>
         );
       },
@@ -153,7 +133,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Código
               {column.getIsSorted() === "asc" ? (
@@ -198,7 +178,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Nombre
               {column.getIsSorted() === "asc" ? (
@@ -243,7 +223,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Variedad
               {column.getIsSorted() === "asc" ? (
@@ -288,7 +268,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
             <Button
               variant="ghost"
               onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-gray-100"
+              className="font-semibold h-8 px-2 cursor-pointer justify-start transition-colors duration-200 hover:bg-muted"
             >
               Unidad de Medida
               {column.getIsSorted() === "asc" ? (
@@ -337,7 +317,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-gray-100"
+            className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-muted"
           >
             Precio
             {column.getIsSorted() === "asc" ? (
@@ -354,10 +334,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
         const precio = row.original.precio;
         return (
           <span className="font-bold text-green-700">
-            {new Intl.NumberFormat('es-MX', {
-              style: 'currency',
-              currency: 'MXN'
-            }).format(precio)}
+            {currencyFormatter.format(precio)}
           </span>
         );
       },
@@ -369,7 +346,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-gray-100"
+            className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-muted"
           >
             Fecha Registro
             {column.getIsSorted() === "asc" ? (
@@ -400,7 +377,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
           <Button
             variant="ghost"
             onClick={() => column.toggleSorting(column.getIsSorted() === "asc")}
-            className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-gray-100"
+            className="font-semibold h-8 px-2 cursor-pointer transition-colors duration-200 hover:bg-muted"
           >
             Estado
             {column.getIsSorted() === "asc" ? (
@@ -416,12 +393,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
       cell: ({ row }) => {
         const activo = row.original.activo;
         return (
-          <StatusBadge
-            variant="secondary"
-            className={`font-semibold ${activo ? 'bg-green-200 text-green-800 hover:bg-green-300' : 'bg-red-200 text-red-800 hover:bg-red-300'}`}
-          >
-            {activo ? 'Activo' : 'Inactivo'}
-          </StatusBadge>
+          <ActivoBadge activo={activo} />
         );
       },
     },
@@ -440,9 +412,9 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
                     variant="ghost"
                     size="icon"
                     onClick={() => onEdit(producto.id)}
-                    className="hover:bg-blue-50"
+                    className="hover:bg-primary/10"
                   >
-                    <Eye className="h-4 w-4 text-blue-600" />
+                    <Eye className="h-4 w-4 text-primary" />
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent>
@@ -472,12 +444,9 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
     },
   ], [onEdit]);
 
-  // Memoización de los datos de la tabla
-  const tableData = useMemo(() => productos, [productos]);
-
   // Configuración de la tabla
   const table = useReactTable({
-    data: tableData,
+    data: productos,
     columns,
     state: {
       sorting,
@@ -516,7 +485,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>Cargando productos...</span>
         </div>
@@ -549,9 +518,9 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
         animate={{ opacity: 1 }}
         className="flex items-center justify-center py-8"
       >
-        <div className="text-gray-500 text-center">
-          <div className="bg-gray-50 rounded-full p-4 w-fit mx-auto mb-4">
-            <Package className="h-12 w-12 text-gray-400" />
+        <div className="text-muted-foreground text-center">
+          <div className="bg-muted rounded-full p-4 w-fit mx-auto mb-4">
+            <Package className="h-12 w-12 text-muted-foreground" />
           </div>
           <p className="font-semibold text-lg">No hay productos registrados</p>
           <p className="text-sm">Comienza agregando un nuevo producto</p>
@@ -562,13 +531,13 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
 
   return (
     <div className="space-y-4">
-      <div className="overflow-x-auto border border-gray-200 rounded-lg">
+      <div className="overflow-x-auto border border-border rounded-lg">
         <table className="w-full min-w-[800px]">
-          <thead className="bg-[#f1f5f9]">
+          <thead className="bg-muted">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="hover:bg-gray-100">
+              <tr key={headerGroup.id} className="hover:bg-muted">
                 {headerGroup.headers.map((header) => (
-                  <th key={header.id} className="p-2 font-semibold text-gray-700 border-b border-[#e2e8f0] min-w-[120px]">
+                  <th key={header.id} className="p-2 font-semibold text-foreground border-b border-border min-w-[120px]">
                     {header.isPlaceholder
                       ? null
                       : flexRender(
@@ -591,7 +560,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
                     exit={{ opacity: 0, y: -20 }}
                     transition={{ duration: 0.2 }}
                     data-state={row.getIsSelected() && "selected"}
-                    className="border-b border-gray-200 last:border-b-0 hover:bg-gray-50"
+                    className="border-b border-border last:border-b-0 hover:bg-muted"
                   >
                     {row.getVisibleCells().map((cell) => (
                       <td key={cell.id} className="p-3 max-w-[200px]">
@@ -611,12 +580,12 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
                 >
                   <td colSpan={columns.length} className="h-48 text-center">
                     <div className="flex flex-col items-center justify-center space-y-4 py-8">
-                      <div className="bg-gray-50 rounded-full p-4">
-                        <PackageX className="h-12 w-12 text-gray-400" />
+                      <div className="bg-muted rounded-full p-4">
+                        <PackageX className="h-12 w-12 text-muted-foreground" />
                       </div>
                       <div className="space-y-2">
-                        <h3 className="text-lg font-semibold text-gray-700">No se encontraron productos</h3>
-                        <p className="text-sm text-gray-500 max-w-md">
+                        <h3 className="text-lg font-semibold text-foreground">No se encontraron productos</h3>
+                        <p className="text-sm text-muted-foreground max-w-md">
                           No hay productos que coincidan con los criterios de búsqueda actuales.
                           Intenta ajustar los filtros o crear un nuevo producto.
                         </p>
@@ -630,12 +599,14 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
         </table>
       </div>
       
-      {/* Lightbox */}
-      <Lightbox
-        open={lightboxOpen}
-        close={() => setLightboxOpen(false)}
-        slides={selectedImage ? [{ src: selectedImage }] : []}
-      />
+      {/* Lightbox — carga lazy solo cuando el usuario abre una imagen */}
+      <Suspense fallback={null}>
+        <Lightbox
+          open={lightboxOpen}
+          close={() => setLightboxOpen(false)}
+          slides={selectedImage ? [{ src: selectedImage }] : []}
+        />
+      </Suspense>
       
       {/* Controles de paginación */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2">

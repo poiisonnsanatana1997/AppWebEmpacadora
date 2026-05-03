@@ -83,37 +83,27 @@ export const useProveedores = () => {
   }, []);
 
   // Cambiar estado del proveedor (activar/desactivar)
-  const cambiarEstadoProveedor = useCallback(async (id: number, activo: boolean) => {
+  // Recibe el objeto completo para evitar depender del array reactivo
+  const cambiarEstadoProveedor = useCallback(async (proveedor: ProveedorCompletoDto, activo: boolean) => {
     try {
-      // Obtener el proveedor actual
-      const proveedorActual = proveedores.find(p => p.id === id);
-      if (!proveedorActual) {
-        throw new Error('Proveedor no encontrado');
-      }
-
-      // Crear objeto con todos los datos del proveedor y el nuevo estado
       const datosActualizados = {
-        nombre: proveedorActual.nombre,
-        rfc: proveedorActual.rfc,
-        telefono: proveedorActual.telefono,
-        correo: proveedorActual.correo,
-        direccionFiscal: proveedorActual.direccionFiscal,
+        nombre: proveedor.nombre,
+        rfc: proveedor.rfc,
+        telefono: proveedor.telefono,
+        correo: proveedor.correo,
+        direccionFiscal: proveedor.direccionFiscal,
         activo: activo,
         situacionFiscal: null // No enviamos archivo en cambio de estado
       };
 
-      // Llamar directamente al servicio sin cambiar el estado de loading
-      const proveedorActualizado = await ProveedoresService.actualizarProveedor(id, datosActualizados);
-      
-      // Actualizar el estado local directamente
-      setProveedores(prev => prev.map(p => p.id === id ? proveedorActualizado : p));
-      
+      const proveedorActualizado = await ProveedoresService.actualizarProveedor(proveedor.id, datosActualizados);
+      setProveedores(prev => prev.map(p => p.id === proveedor.id ? proveedorActualizado : p));
       return proveedorActualizado;
     } catch (err: any) {
       setError(err.message || "Error al cambiar estado del proveedor");
       throw err;
     }
-  }, [proveedores]);
+  }, []); // sin dependencias en el array reactivo
 
   return {
     proveedores,
