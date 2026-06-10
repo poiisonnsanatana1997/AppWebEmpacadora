@@ -35,7 +35,7 @@ export function TableHeader({ onNewProveedorClick }: TableHeaderProps) {
           className="flex flex-col sm:flex-row gap-2"
         >
           <Button 
-            onClick={onNewProveedorClick}
+            onClick={() => onNewProveedorClick()}
             className="w-full sm:w-auto"
           >
             <Plus className="w-4 h-4 mr-2" />

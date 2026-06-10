@@ -50,7 +50,12 @@ export default function Proveedores() {
     cargarProveedores();
   }, [cargarProveedores]);
 
-  const handleOpenModal = useCallback((proveedor: ProveedorCompletoDto | null = null) => {
+  const handleNewProveedor = useCallback(() => {
+    setSelectedProveedor(null);
+    setIsModalOpen(true);
+  }, []);
+
+  const handleEditProveedor = useCallback((proveedor: ProveedorCompletoDto) => {
     setSelectedProveedor(proveedor);
     setIsModalOpen(true);
   }, []);
@@ -161,7 +166,7 @@ export default function Proveedores() {
           transition={{ duration: 0.5, delay: 0.2 }}
           className="bg-white rounded-2xl shadow-lg border border-border overflow-hidden w-full"
         >
-          <TableHeader onNewProveedorClick={handleOpenModal} />
+          <TableHeader onNewProveedorClick={handleNewProveedor} />
 
           <motion.div
             initial={{ opacity: 0 }}
@@ -173,7 +178,7 @@ export default function Proveedores() {
               proveedores={proveedores}
               loading={loading}
               error={error}
-              onEdit={handleOpenModal}
+              onEdit={handleEditProveedor}
               onToggleStatus={handleToggleStatus}
               onViewDetail={handleViewDetail}
             />
