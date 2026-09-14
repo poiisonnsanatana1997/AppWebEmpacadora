@@ -435,6 +435,8 @@ export function OrdenesEntradaTable({
                   { value: "desc", label: "Más recientes primero" },
                   { value: "proximos", label: "Próximos 7 días" },
                   { value: "hoy", label: "Para hoy" },
+                  { value: "este_mes", label: "Este mes" },
+                  { value: "mes_proximo", label: "Mes próximo" },
                 ]}
                 placeholder="Seleccionar filtro de fecha"
               />
@@ -465,6 +467,15 @@ export function OrdenesEntradaTable({
           const sieteDiasDespues = new Date(hoy);
           sieteDiasDespues.setDate(hoy.getDate() + 7);
           return fecha >= hoy && fecha <= sieteDiasDespues;
+        }
+
+        if (value === "este_mes") {
+          return fecha.getFullYear() === hoy.getFullYear() && fecha.getMonth() === hoy.getMonth();
+        }
+
+        if (value === "mes_proximo") {
+          const mesProximo = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1);
+          return fecha.getFullYear() === mesProximo.getFullYear() && fecha.getMonth() === mesProximo.getMonth();
         }
 
         return true;
