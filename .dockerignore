@@ -1,0 +1,7 @@
+node_modules
+dist
+.git
+.agents
+.claude
+.interface-design
+npm-debug.log*
