@@ -52,6 +52,7 @@ import type { PedidoClienteResponseDTO } from '@/types/PedidoCliente/pedidoClien
 import { FilterInput } from '../OrdenesEntrada/FilterInput';
 import { FilterSelect } from '../OrdenesEntrada/FilterSelect';
 import { fuzzyFilter } from '@/utils/tableUtils';
+import { usePersistedPagination, useClampPagination, useResetPageOnChange } from '@/hooks/usePersistedPagination';
 
 // Interfaces
 // ============================================
@@ -115,6 +116,7 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
   const [sorting, setSorting] = React.useState([]);
   const [columnFilters, setColumnFilters] = React.useState([]);
   const [columnVisibility, setColumnVisibility] = React.useState({});
+  const [pagination, setPagination] = usePersistedPagination('pedidos-cliente');
   const [pedidoACancelar, setPedidoACancelar] = React.useState<number | null>(null);
   const [pedidoAEmbarcar, setPedidoAEmbarcar] = React.useState<number | null>(null);
   const [pedidoAEntregar, setPedidoAEntregar] = React.useState<number | null>(null);
@@ -559,15 +561,21 @@ export function PedidosClienteTable({ pedidos, onView, onEstatusUpdate, loading 
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
     state: {
       sorting,
       columnFilters,
       columnVisibility,
+      pagination,
     },
     filterFns: {
       fuzzy: fuzzyFilter,
     },
+    autoResetPageIndex: false,
   });
+
+  useClampPagination(pagination, setPagination, table.getPageCount(), Boolean(loading));
+  useResetPageOnChange(setPagination, columnFilters);
 
   if (loading) {
     return <TableSkeleton />;

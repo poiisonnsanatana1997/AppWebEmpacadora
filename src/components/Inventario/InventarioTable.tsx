@@ -41,6 +41,7 @@ import { fuzzyFilter } from '@/utils/tableUtils';
 import { useTarimaSeleccion } from '@/hooks/Inventario/useTarimaSeleccion';
 import { ClientesDisponiblesModal } from './ClientesDisponiblesModal';
 import { ModalDesasignacion } from './ModalDesasignacion';
+import { usePersistedPagination, useClampPagination, useResetPageOnChange } from '@/hooks/usePersistedPagination';
 
 // Componentes de celda de selección (Tailwind)
 // ============================================
@@ -214,6 +215,7 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
   const [columnFilters, setColumnFilters] = React.useState([]);
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnVisibility, setColumnVisibility] = React.useState({});
+  const [pagination, setPagination] = usePersistedPagination('inventario');
 
   // Hook para selección de tarimas optimizado
   const {
@@ -739,11 +741,13 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
     onColumnFiltersChange: setColumnFilters,
     onRowSelectionChange: setRowSelection,
     onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
     state: {
       sorting,
       columnFilters,
       rowSelection,
       columnVisibility,
+      pagination,
     },
     filterFns: {
       fuzzy: fuzzyFilter,
@@ -754,9 +758,11 @@ export function InventarioTable({ datos, onVerDetalle, loading, onAsignacionExit
     enableSorting: true,
     enableFilters: true,
     enableColumnResizing: false, // Deshabilitar para mejor rendimiento
+    autoResetPageIndex: false,
   });
 
-
+  useClampPagination(pagination, setPagination, table.getPageCount(), Boolean(loading));
+  useResetPageOnChange(setPagination, columnFilters);
 
   return (
     <>

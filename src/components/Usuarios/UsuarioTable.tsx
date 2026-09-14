@@ -19,6 +19,7 @@ import {
 import { FilterInput } from '../../components/Usuarios/FilterInput';
 import { FilterSelect } from '../../components/Usuarios/FilterSelect';
 import { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider } from '@/components/ui/tooltip';
+import { usePersistedPagination, useClampPagination, useResetPageOnChange } from '@/hooks/usePersistedPagination';
 
 const formatCellValue = (value: unknown, fallbackText: string = 'No disponible') => {
   if (value === null || value === undefined || value === '') {
@@ -44,6 +45,7 @@ export function UsuarioTable({
 }: UsuarioTableProps) {
   const [sorting, setSorting] = useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = usePersistedPagination('usuarios');
 
   const columns = useMemo<ColumnDef<UsuarioDto>[]>(() => [
     {
@@ -299,9 +301,11 @@ export function UsuarioTable({
     state: {
       sorting,
       columnFilters,
+      pagination,
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -309,12 +313,11 @@ export function UsuarioTable({
     enableSorting: true,
     enableColumnFilters: true,
     enableMultiSort: false,
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
+    autoResetPageIndex: false,
   });
+
+  useClampPagination(pagination, setPagination, table.getPageCount(), loading);
+  useResetPageOnChange(setPagination, columnFilters);
 
   if (loading) {
     return (

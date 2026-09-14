@@ -30,6 +30,8 @@ export const useOrdenesEntradaTable = ({ onDelete }: UseOrdenesEntradaTableProps
     setColumnVisibility,
     fechaFilterValue,
     setFechaFilterValue,
+    pagination,
+    setPagination,
     clearFilters,
     clearPersistedState
   } = usePersistedTableState({
@@ -66,6 +68,8 @@ export const useOrdenesEntradaTable = ({ onDelete }: UseOrdenesEntradaTableProps
     setColumnVisibility,
     fechaFilterValue,
     setFechaFilterValue,
+    pagination,
+    setPagination,
     
     // Estado local
     ordenACancelar,

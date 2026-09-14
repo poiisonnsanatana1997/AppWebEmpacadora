@@ -17,6 +17,7 @@ import { FilterSelect } from '../OrdenesEntrada/FilterSelect';
 import { TarimasService } from '@/services/tarimas.service';
 import { ConsistentAlertDialog } from '../ui/consistent-dialogs';
 import { toast } from 'sonner';
+import { usePersistedPageNumber } from '@/hooks/usePersistedPagination';
 
 interface TarimasTableProps {
   tarimas: TarimaClasificacionDTO[];
@@ -65,8 +66,8 @@ const PAGE_SIZE_OPTIONS = [10, 20, 30, 40, 50];
 export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetail, onDeleteClasificacion, onTarimasChange, clasificacionFinalizada = false }) => {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<any[]>([]);
-  const [currentPage, setCurrentPage] = React.useState(1);
-  const [pageSize, setPageSize] = React.useState(10);
+  const { currentPage, pageSize, setCurrentPage, setPageSize } =
+    usePersistedPageNumber('tarimas-clasificacion');
   const [isDeleting, setIsDeleting] = React.useState(false);
 
   // Estado local para las tarimas
@@ -77,10 +78,16 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
     setLocalTarimas(tarimas);
   }, [tarimas]);
 
-  // Reiniciar página al cambiar filtros
+  // Reiniciar página al cambiar filtros (se ignora el montaje inicial para
+  // no pisar la página persistida: `columnFilters` siempre inicia en []).
+  const isFirstFilterRender = React.useRef(true);
   React.useEffect(() => {
+    if (isFirstFilterRender.current) {
+      isFirstFilterRender.current = false;
+      return;
+    }
     setCurrentPage(1);
-  }, [columnFilters]);
+  }, [columnFilters, setCurrentPage]);
 
   const handleDeleteClasificacion = React.useCallback(async (idTarima: number, idClasificacion: number) => {
     if (clasificacionFinalizada) {
@@ -278,6 +285,12 @@ export const TarimasTable: React.FC<TarimasTableProps> = ({ tarimas, onShowDetai
   // Paginar sobre las filas ya filtradas y ordenadas por la tabla
   const allFilteredRows = table.getRowModel().rows;
   const totalPages = Math.ceil(allFilteredRows.length / pageSize) || 1;
+  React.useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, setCurrentPage, totalPages]);
+
   const paginatedRows = allFilteredRows.slice(
     (currentPage - 1) * pageSize,
     currentPage * pageSize

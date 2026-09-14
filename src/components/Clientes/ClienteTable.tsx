@@ -48,6 +48,7 @@ import {
 // Tipos
 import { ClienteDTO } from '../../types/Cliente/cliente.types';
 import { format } from 'date-fns';
+import { usePersistedPagination, useClampPagination, useResetPageOnChange } from '@/hooks/usePersistedPagination';
 
 // Función auxiliar para formatear valores
 const formatCellValue = (value: any, fallbackText: string = 'No disponible') => {
@@ -80,6 +81,7 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
 }) => {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = usePersistedPagination('clientes');
 
   const columns = useMemo<ColumnDef<ClienteDTO>[]>(() => [
     {
@@ -392,9 +394,11 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
     state: {
       sorting,
       columnFilters,
+      pagination,
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -402,12 +406,11 @@ export const ClienteTable: React.FC<ClienteTableProps> = ({
     enableSorting: true,
     enableColumnFilters: true,
     enableMultiSort: false,
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
+    autoResetPageIndex: false,
   });
+
+  useClampPagination(pagination, setPagination, table.getPageCount(), loading);
+  useResetPageOnChange(setPagination, columnFilters);
 
   if (loading) {
     return (

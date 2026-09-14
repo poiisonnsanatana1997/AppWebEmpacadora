@@ -9,6 +9,7 @@ import { OrdenesEntradaService } from '@/services/ordenesEntrada.service';
 import { toast } from 'sonner';
 import React, { useCallback } from 'react';
 import debounce from 'lodash/debounce';
+import { usePersistedPageNumber } from '@/hooks/usePersistedPagination';
 
 const TableContainer = styled.div`
   position: relative;
@@ -194,9 +195,9 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
     observaciones: '',
   });
   const [errors, setErrors] = React.useState<Record<string, string>>({});
-  const [currentPage, setCurrentPage] = React.useState(1);
+  const { currentPage, pageSize: itemsPerPage, setCurrentPage } =
+    usePersistedPageNumber('tarimas-orden-entrada');
   const [searchTerm, setSearchTerm] = React.useState('');
-  const itemsPerPage = 10;
   const [editStatus, setEditStatus] = React.useState<Record<string, 'saving' | 'success' | 'error' | 'idle'>>({});
   const [showDeleteConfirm, setShowDeleteConfirm] = React.useState(false);
   const [tarimaToDelete, setTarimaToDelete] = React.useState<PesajeTarimaDto | null>(null);
@@ -581,7 +582,7 @@ export const TarimasTableEditable: React.FC<TarimasTableEditableProps> = ({ tari
     if (currentPage > totalPages) {
       setCurrentPage(1);
     }
-  }, [currentPage, totalPages]);
+  }, [currentPage, setCurrentPage, totalPages]);
 
   // Limpiar errores de número duplicado cuando cambian las tarimas
   React.useEffect(() => {

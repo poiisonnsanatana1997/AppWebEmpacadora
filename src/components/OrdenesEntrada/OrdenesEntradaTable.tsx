@@ -54,7 +54,8 @@ import { motion } from 'motion/react';
 import { ESTADO_ORDEN, OrdenEntradaDto, estadoOrdenUtils } from '@/types/OrdenesEntrada/ordenesEntrada.types';
 import { OrdenesEntradaTableProps } from '@/types/OrdenesEntrada/ordenesEntradaTable.types';
 import { OrdenesEntradaTableReporteProps } from '@/types/Reportes/reporteOrdenesClasificadas.types';
-import { useOrdenesEntradaTable } from '@/hooks/OrdenesEntrada/useOrdenesEntradaTable';
+import { useOrdenesEntradaTable } from '@/hooks/ordenesentrada/useOrdenesEntradaTable';
+import { useResetPageOnChange } from '@/hooks/usePersistedPagination';
 import { FilterInput } from './FilterInput';
 import { FilterSelect } from './FilterSelect';
 import { fuzzyFilter } from '@/utils/tableUtils';
@@ -120,6 +121,8 @@ export function OrdenesEntradaTable({
     setColumnVisibility,
     fechaFilterValue,
     setFechaFilterValue,
+    pagination,
+    setPagination,
     ordenACancelar,
     handleCancelarOrden,
     handleConfirmarCancelacion,
@@ -463,7 +466,7 @@ export function OrdenesEntradaTable({
           sieteDiasDespues.setDate(hoy.getDate() + 7);
           return fecha >= hoy && fecha <= sieteDiasDespues;
         }
-        
+
         return true;
       },
     },
@@ -613,17 +616,31 @@ export function OrdenesEntradaTable({
       columnFilters,
       rowSelection,
       columnVisibility,
+      pagination,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     getSortedRowModel: getSortedRowModel(),
+    autoResetPageIndex: false,
   });
+
+  useResetPageOnChange(setPagination, columnFilters);
+  useResetPageOnChange(setPagination, fechaFilterValue);
+
+  // El modo Reporte administra la selección fuera de TanStack. El indicador
+  // debe usar la misma selección global que el panel de reporte, sobre el
+  // total de filas filtradas, sin depender de la página que se esté viendo.
+  const totalFilasFiltradas = table.getFilteredRowModel().rows.length;
+  const totalFilasSeleccionadas = modoReporte
+    ? ordenesSeleccionadasReporte.length
+    : table.getFilteredSelectedRowModel().rows.length;
 
 
   if (!ordenes.length) {
@@ -710,8 +727,7 @@ export function OrdenesEntradaTable({
       {/* Controles de paginación y conteo de filas */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2">
         <div className="flex-1 text-sm text-muted-foreground text-center sm:text-left">
-          {table.getFilteredSelectedRowModel().rows.length} de{" "}
-          {table.getFilteredRowModel().rows.length} fila(s) seleccionada(s).
+          {totalFilasSeleccionadas} de {totalFilasFiltradas} fila(s) seleccionada(s).
         </div>
         <div className="flex flex-col sm:flex-row items-center gap-4 sm:space-x-6 lg:space-x-8">
           <div className="flex items-center space-x-2">

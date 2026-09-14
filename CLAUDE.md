@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 **AgroSmart / AppWebEmpacadora** — A React + TypeScript web application for managing packing house operations: inbound orders (`OrdenesEntrada`), inventory (`Inventario`), customer orders (`PedidosCliente`), classification (`Clasificacion`), and related reports.
 
-The backend is an ASP.NET API at `localhost:57664` (dev) or `http://100.48.215.40/apiempacadora/api` (prod).
+The backend is an ASP.NET API at `localhost:57664` (dev) or `https://deepsoft.mx/apiempacadora/api` (prod).
 
 ## Common Commands
 

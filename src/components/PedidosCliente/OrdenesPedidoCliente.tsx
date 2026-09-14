@@ -27,6 +27,7 @@ import {
 import { type OrdenData } from '@/schemas/pedidoClienteWizardSchema';
 import { ProductoDto } from '@/types/Productos/productos.types';
 import { TipoBadge } from './TipoBadge';
+import { usePersistedPageNumber } from '@/hooks/usePersistedPagination';
 
 // Schema para agregar nueva orden
 const agregarOrdenSchema = z.object({
@@ -206,8 +207,8 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
   const [isMobile, setIsMobile] = useState(false);
   const [sorting, setSorting] = useState([]);
   const [columnFilters, setColumnFilters] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const { currentPage, pageSize, setCurrentPage, setPageSize } =
+    usePersistedPageNumber('ordenes-pedido-cliente');
   const [notification, setNotification] = useState<{ message: string; type: 'info' | 'success' } | null>(null);
 
   // Detectar si es móvil usando matchMedia (más eficiente que resize)
@@ -403,6 +404,11 @@ export const OrdenesPedidoCliente: React.FC<OrdenesPedidoClienteProps> = ({
   });
 
   const totalPages = Math.ceil(ordenes.length / pageSize) || 1;
+  useEffect(() => {
+    if (currentPage > totalPages) {
+      setCurrentPage(totalPages);
+    }
+  }, [currentPage, setCurrentPage, totalPages]);
 
   return (
     <div className="space-y-4">

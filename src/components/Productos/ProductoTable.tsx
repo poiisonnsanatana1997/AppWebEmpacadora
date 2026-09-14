@@ -51,6 +51,7 @@ import {
 import { motion, AnimatePresence } from 'motion/react';
 import { ProductoDto } from '@/types/Productos/productos.types';
 import 'yet-another-react-lightbox/styles.css';
+import { usePersistedPagination, useClampPagination, useResetPageOnChange } from '@/hooks/usePersistedPagination';
 
 const Lightbox = lazy(() => import('yet-another-react-lightbox'));
 
@@ -86,6 +87,7 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
   const [rowSelection, setRowSelection] = React.useState({});
   const [columnVisibility, setColumnVisibility] = React.useState({});
+  const [pagination, setPagination] = usePersistedPagination('productos');
   const [lightboxOpen, setLightboxOpen] = React.useState(false);
   const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
 
@@ -453,12 +455,14 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
       columnFilters,
       rowSelection,
       columnVisibility,
+      pagination,
     },
     enableRowSelection: true,
     onRowSelectionChange: setRowSelection,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
@@ -470,12 +474,11 @@ export function ProductoTable({ productos, loading, error, onEdit }: ProductoTab
     enableMultiSort: false,
     enableSortingRemoval: false,
     enableColumnResizing: false,
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
+    autoResetPageIndex: false,
   });
+
+  useClampPagination(pagination, setPagination, table.getPageCount(), loading);
+  useResetPageOnChange(setPagination, columnFilters);
 
   // Renderizado condicional
   if (loading) {

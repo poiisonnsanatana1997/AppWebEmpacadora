@@ -32,6 +32,7 @@ import { Edit2, ChevronDown, ChevronUp, ChevronsUpDown, Loader2, Truck, Eye, Mor
 import { motion, AnimatePresence } from 'motion/react';
 import type { ProveedorCompletoDto } from '@/types/Proveedores/proveedores.types';
 import { format } from 'date-fns';
+import { usePersistedPagination, useClampPagination, useResetPageOnChange } from '@/hooks/usePersistedPagination';
 
 // Función auxiliar para manejar valores nulos o vacíos
 const formatCellValue = (value: any, fallbackText: string = 'No disponible') => {
@@ -57,6 +58,7 @@ interface ProveedorTableProps {
 export function ProveedorTable({ proveedores, loading, error, onEdit, onToggleStatus, onViewDetail }: ProveedorTableProps) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([]);
+  const [pagination, setPagination] = usePersistedPagination('proveedores');
 
   const columns = useMemo<ColumnDef<ProveedorCompletoDto>[]>(() => [
     {
@@ -305,9 +307,11 @@ export function ProveedorTable({ proveedores, loading, error, onEdit, onToggleSt
     state: {
       sorting,
       columnFilters,
+      pagination,
     },
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
@@ -315,12 +319,11 @@ export function ProveedorTable({ proveedores, loading, error, onEdit, onToggleSt
     enableSorting: true,
     enableColumnFilters: true,
     enableMultiSort: false,
-    initialState: {
-      pagination: {
-        pageSize: 10,
-      },
-    },
+    autoResetPageIndex: false,
   });
+
+  useClampPagination(pagination, setPagination, table.getPageCount(), loading);
+  useResetPageOnChange(setPagination, columnFilters);
 
   if (loading) {
     return (

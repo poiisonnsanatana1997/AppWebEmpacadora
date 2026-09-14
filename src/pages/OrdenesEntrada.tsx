@@ -21,9 +21,9 @@ import { ConfirmarClasificacionModal } from '@/components/Clasificacion/Confirma
 import { PanelReporte } from '@/components/OrdenesEntrada/PanelReporte';
 
 // Importaciones de hooks y tipos
-import { useOrdenesEntrada } from '@/hooks/OrdenesEntrada/useOrdenesEntrada';
+import { useOrdenesEntrada } from '@/hooks/ordenesentrada/useOrdenesEntrada';
 import { logError } from '@/utils/logger';
-import { useModoReporte } from '@/hooks/OrdenesEntrada/useModoReporte';
+import { useModoReporte } from '@/hooks/ordenesentrada/useModoReporte';
 import { ESTADO_ORDEN, OrdenEntradaDto, OrdenEntradaFormData, CrearOrdenEntradaDto, ActualizarOrdenEntradaDto, estadoOrdenUtils } from '@/types/OrdenesEntrada/ordenesEntrada.types';
 import { ClasificacionService } from '@/services/clasificacion.service';
 
