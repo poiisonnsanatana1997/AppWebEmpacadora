@@ -9,6 +9,7 @@ import { OrdenesEntradaService } from '../../services/ordenesEntrada.service';
 import { ScrollArea } from '../ui/scroll-area';
 import { Plus } from 'lucide-react';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
+import { Combobox } from '../ui/combobox';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '../ui/form';
 import { Textarea } from '../ui/textarea';
 import { ordenEntradaFormSchema, OrdenEntradaFormSchema } from '../../schemas/ordenEntradaFormSchema';
@@ -140,26 +141,22 @@ export function NuevaOrdenEntradaModal({ isOpen, onClose, onSave }: NuevaOrdenEn
                         <FormLabel>
                           Proveedor <span className="text-red-500">*</span>
                         </FormLabel>
-                        <Select
-                          value={field.value}
-                          onValueChange={(value) => {
-                            handleSelectProveedor(value);
-                            form.trigger('proveedor.id');
-                          }}
-                        >
-                          <FormControl>
-                            <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Seleccione un proveedor" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            {proveedores.map((proveedor) => (
-                              <SelectItem key={proveedor.id} value={proveedor.id.toString()}>
-                                {proveedor.nombre}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        <FormControl>
+                          <Combobox
+                            options={proveedores.map(p => ({
+                              value: p.id.toString(),
+                              label: p.nombre
+                            }))}
+                            value={field.value}
+                            onValueChange={(value) => {
+                              handleSelectProveedor(value);
+                              form.trigger('proveedor.id');
+                            }}
+                            placeholder="Seleccione un proveedor"
+                            emptyText="No se encontraron proveedores"
+                            className="w-full"
+                          />
+                        </FormControl>
                         <FormMessage className="text-xs text-red-500 font-medium" />
                       </FormItem>
                     )}
