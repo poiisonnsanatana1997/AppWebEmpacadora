@@ -1,10 +1,10 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { clienteFormSchema, type ClienteFormData } from '../../schemas/clienteFormSchema';
+import { clienteFormSchema, type ClienteFormData, type ClienteFormInput } from '../../schemas/clienteFormSchema';
 import { CreateClienteDTO } from '../../types/Cliente/cliente.types';
 
 export const useClienteForm = (onSubmit: (data: CreateClienteDTO) => Promise<void>) => {
-  const form = useForm<ClienteFormData>({
+  const form = useForm<ClienteFormInput, unknown, ClienteFormData>({
     resolver: zodResolver(clienteFormSchema),
     defaultValues: {
       nombre: '',

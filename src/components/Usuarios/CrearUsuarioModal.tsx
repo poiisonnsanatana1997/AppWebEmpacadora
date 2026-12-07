@@ -27,7 +27,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import type { UsuarioFormData } from '@/types/Usuarios/usuarios.type';
-import { crearUsuarioSchema, type CrearUsuarioFormData } from '@/schemas/usuariosSchema';
+import { crearUsuarioSchema, type CrearUsuarioFormData, type CrearUsuarioFormInput } from '@/schemas/usuariosSchema';
 import { logError } from '@/utils/logger';
 
 interface CrearUsuarioModalProps {
@@ -43,7 +43,7 @@ export function CrearUsuarioModal({
 }: CrearUsuarioModalProps) {
   const [isLoading, setIsLoading] = useState(false);
 
-  const form = useForm<CrearUsuarioFormData>({
+  const form = useForm<CrearUsuarioFormInput, unknown, CrearUsuarioFormData>({
     resolver: zodResolver(crearUsuarioSchema),
     defaultValues: {
       username: '',

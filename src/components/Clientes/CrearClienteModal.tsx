@@ -22,7 +22,7 @@ import { Input } from '../ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../ui/select';
 import { CreateClienteDTO } from '../../types/Cliente/cliente.types';
 import { Loader2 } from 'lucide-react';
-import { clienteFormSchema, type ClienteFormData } from '../../schemas/clienteFormSchema';
+import { clienteFormSchema, type ClienteFormData, type ClienteFormInput } from '../../schemas/clienteFormSchema';
 
 interface CrearClienteModalProps {
   open: boolean;
@@ -37,7 +37,7 @@ export const CrearClienteModal: React.FC<CrearClienteModalProps> = ({
   onSubmit,
   loading = false
 }) => {
-  const form = useForm<ClienteFormData>({
+  const form = useForm<ClienteFormInput, unknown, ClienteFormData>({
     resolver: zodResolver(clienteFormSchema),
     defaultValues: {
       nombre: '',

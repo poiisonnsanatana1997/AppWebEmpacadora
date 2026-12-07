@@ -23,7 +23,7 @@ import { Button } from '../../ui/button';
 import { Switch } from '../../ui/switch';
 import { ScrollArea } from '../../ui/scroll-area';
 import { CreateSucursalDTO, UpdateSucursalDTO, SucursalDTO } from '../../../types/Sucursales/sucursales.types';
-import { crearSucursalSchema, actualizarSucursalSchema, type CrearSucursalFormData, type ActualizarSucursalFormData } from '../../../schemas/sucursalFormSchema';
+import { crearSucursalSchema, actualizarSucursalSchema, type CrearSucursalFormData, type ActualizarSucursalFormData, type CrearSucursalFormInput, type ActualizarSucursalFormInput } from '../../../schemas/sucursalFormSchema';
 
 interface SucursalFormModalProps {
   open: boolean;
@@ -61,7 +61,7 @@ export const SucursalFormModal: React.FC<SucursalFormModalProps> = ({
 
   // Determinar schema y tipo basado en si estamos editando o creando
   const schema = isEditing ? actualizarSucursalSchema : crearSucursalSchema;
-  const form = useForm<CrearSucursalFormData | ActualizarSucursalFormData>({
+  const form = useForm<CrearSucursalFormInput | ActualizarSucursalFormInput, unknown, CrearSucursalFormData | ActualizarSucursalFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       nombre: '',

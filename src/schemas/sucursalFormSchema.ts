@@ -67,3 +67,5 @@ export const actualizarSucursalSchema = z.object({
 // Tipos inferidos
 export type CrearSucursalFormData = z.infer<typeof crearSucursalSchema>;
 export type ActualizarSucursalFormData = z.infer<typeof actualizarSucursalSchema>;
+export type CrearSucursalFormInput = z.input<typeof crearSucursalSchema>;
+export type ActualizarSucursalFormInput = z.input<typeof actualizarSucursalSchema>;

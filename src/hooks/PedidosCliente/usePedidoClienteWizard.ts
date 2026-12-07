@@ -8,6 +8,7 @@ import {
   ordenesSchema,
   pedidoClienteWizardSchema,
   type InformacionBasicaData,
+  type InformacionBasicaInput,
   type OrdenData,
   type OrdenesData,
   type PedidoClienteWizardData,
@@ -45,7 +46,7 @@ export const usePedidoClienteWizard = () => {
   const [error, setError] = useState<string | null>(null);
 
   // Formularios
-  const informacionForm = useForm<InformacionBasicaData>({
+  const informacionForm = useForm<InformacionBasicaInput, unknown, InformacionBasicaData>({
     resolver: zodResolver(informacionBasicaSchema),
     defaultValues: {
       idCliente: 0,

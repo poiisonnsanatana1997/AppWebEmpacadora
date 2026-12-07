@@ -20,7 +20,7 @@ export const productFormSchema = z.object({
     .min(1, "La unidad de medida es requerida"),
 
   precio: z.number({
-    required_error: "El precio es requerido"
+    error: (iss) => (iss.input === undefined ? "El precio es requerido" : undefined)
   })
     .min(0, "El precio no puede ser negativo")
     .refine((val) => /^\d+(\.\d{1,2})?$/.test(val.toString()), "El precio debe tener como máximo dos decimales"),
@@ -29,7 +29,7 @@ export const productFormSchema = z.object({
     .min(1, "La fecha es requerida"),
 
   activo: z.boolean({
-    required_error: "El estado activo es requerido"
+    error: (iss) => (iss.input === undefined ? "El estado activo es requerido" : undefined)
   }),
 
   imagen: z.string()

@@ -7,13 +7,13 @@ import {
   CheckCircle
 } from 'lucide-react';
 import { format } from 'date-fns';
-import { type InformacionBasicaData, type OrdenData } from '@/schemas/pedidoClienteWizardSchema';
+import { type InformacionBasicaInput, type OrdenData } from '@/schemas/pedidoClienteWizardSchema';
 import { ClienteDTO } from '@/types/Cliente/cliente.types';
 import { ProductoDto } from '@/types/Productos/productos.types';
 import { motion } from 'motion/react';
 
 interface ResumenPedidoClienteProps {
-  informacion: InformacionBasicaData;
+  informacion: InformacionBasicaInput;
   ordenes: OrdenData[];
   clientes: ClienteDTO[];
   productos: ProductoDto[];

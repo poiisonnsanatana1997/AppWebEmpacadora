@@ -3,11 +3,11 @@ import { z } from 'zod';
 // Schema para el paso de información básica
 export const informacionBasicaSchema = z.object({
   idCliente: z.number({
-    required_error: 'Debe seleccionar un cliente',
+    error: (iss) => (iss.input === undefined ? 'Debe seleccionar un cliente' : undefined),
   }).min(1, 'Debe seleccionar un cliente'),
   
   idSucursal: z.number({
-    required_error: 'Debe seleccionar una sucursal',
+    error: (iss) => (iss.input === undefined ? 'Debe seleccionar una sucursal' : undefined),
   }).min(1, 'Debe seleccionar una sucursal'),
   
   observaciones: z.string()
@@ -15,7 +15,7 @@ export const informacionBasicaSchema = z.object({
     .optional(),
   
   estatus: z.enum(['Pendiente', 'En Proceso', 'Completado', 'Cancelado'], {
-    required_error: 'Debe seleccionar un estatus',
+    error: (iss) => (iss.input === undefined ? 'Debe seleccionar un estatus' : undefined),
   }),
   
   fechaEmbarque: z.date().optional(),
@@ -48,6 +48,7 @@ export const pedidoClienteWizardSchema = z.object({
 
 // Tipos inferidos
 export type InformacionBasicaData = z.infer<typeof informacionBasicaSchema>;
+export type InformacionBasicaInput = z.input<typeof informacionBasicaSchema>;
 export type OrdenData = z.infer<typeof ordenSchema>;
 export type OrdenesData = z.infer<typeof ordenesSchema>;
 export type PedidoClienteWizardData = z.infer<typeof pedidoClienteWizardSchema>;

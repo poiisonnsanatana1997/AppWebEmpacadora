@@ -1,9 +1,17 @@
-import * as XLSX from 'xlsx';
+import ExcelJS from 'exceljs';
+import { saveAs } from 'file-saver';
+
+// Ancho de columna en caracteres con el mismo margen que aplicaba xlsx (5 px sobre 6 px por carácter)
+const anchoColumna = (caracteres: number): number => Math.trunc(((caracteres * 6 + 5) / 6) * 256) / 256;
+
+// Las cadenas vacías se dejan como celdas vacías, igual que en la plantilla generada con xlsx
+const filasSinCeldasVacias = (filas: string[][]): (string | null)[][] =>
+  filas.map((fila) => fila.map((valor) => (valor === '' ? null : valor)));
 
 /**
  * Genera y descarga una plantilla Excel para importar órdenes de entrada
  */
-export function generarPlantillaOrdenesEntrada(): void {
+export async function generarPlantillaOrdenesEntrada(): Promise<void> {
   // Definir los datos de la plantilla
   const datos = [
     // Encabezados
@@ -15,35 +23,22 @@ export function generarPlantillaOrdenesEntrada(): void {
   ];
 
   // Crear un libro de trabajo
-  const workbook = XLSX.utils.book_new();
+  const workbook = new ExcelJS.Workbook();
 
   // Crear hoja de datos
-  const worksheet = XLSX.utils.aoa_to_sheet(datos);
+  const worksheet = workbook.addWorksheet('Órdenes de Entrada');
+  worksheet.addRows(filasSinCeldasVacias(datos));
 
   // Configurar anchos de columna
-  worksheet['!cols'] = [
-    { wch: 25 }, // Proveedor
-    { wch: 20 }, // Producto
-    { wch: 18 }, // Fecha Estimada
-    { wch: 30 }, // Observaciones
+  worksheet.columns = [
+    { width: anchoColumna(25) }, // Proveedor
+    { width: anchoColumna(20) }, // Producto
+    { width: anchoColumna(18) }, // Fecha Estimada
+    { width: anchoColumna(30) }, // Observaciones
   ];
 
-  // Aplicar estilo a los encabezados (primera fila)
-  const range = XLSX.utils.decode_range(worksheet['!ref'] || 'A1:D1');
-  for (let col = range.s.c; col <= range.e.c; col++) {
-    const cellAddress = XLSX.utils.encode_cell({ r: 0, c: col });
-    if (!worksheet[cellAddress]) continue;
-
-    // Aplicar formato bold (esto es limitado en xlsx, pero funciona para la estructura)
-    worksheet[cellAddress].s = {
-      font: { bold: true },
-      fill: { fgColor: { rgb: '1F4788' } },
-      alignment: { horizontal: 'center', vertical: 'center' }
-    };
-  }
-
-  // Agregar la hoja al libro
-  XLSX.utils.book_append_sheet(workbook, worksheet, 'Órdenes de Entrada');
+  // Encabezados en negrita (primera fila)
+  worksheet.getRow(1).font = { bold: true };
 
   // Crear hoja de instrucciones
   const instrucciones = [
@@ -77,16 +72,16 @@ export function generarPlantillaOrdenesEntrada(): void {
     ['   - Si hay error crítico: Revise el formato del archivo'],
   ];
 
-  const worksheetInstrucciones = XLSX.utils.aoa_to_sheet(instrucciones);
+  const worksheetInstrucciones = workbook.addWorksheet('Instrucciones');
+  worksheetInstrucciones.addRows(filasSinCeldasVacias(instrucciones));
 
   // Configurar ancho de columna para instrucciones
-  worksheetInstrucciones['!cols'] = [{ wch: 80 }];
-
-  XLSX.utils.book_append_sheet(workbook, worksheetInstrucciones, 'Instrucciones');
+  worksheetInstrucciones.columns = [{ width: anchoColumna(80) }];
 
   // Generar archivo Excel y descargarlo
-  XLSX.writeFile(workbook, 'plantilla_ordenes_entrada.xlsx', {
-    bookType: 'xlsx',
-    type: 'binary'
-  });
+  const buffer = await workbook.xlsx.writeBuffer();
+  saveAs(
+    new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }),
+    'plantilla_ordenes_entrada.xlsx'
+  );
 }

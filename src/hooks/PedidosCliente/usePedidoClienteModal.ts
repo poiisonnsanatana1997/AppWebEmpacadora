@@ -1,7 +1,7 @@
 import { useState, useCallback } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { pedidoClienteFormSchema, type PedidoClienteFormData } from '@/schemas/pedidoClienteFormSchema';
+import { pedidoClienteFormSchema, type PedidoClienteFormData, type PedidoClienteFormInput } from '@/schemas/pedidoClienteFormSchema';
 import type { PedidoClienteResponseDTO } from '@/types/PedidoCliente/pedidoCliente.types';
 
 export const usePedidoClienteModal = () => {
@@ -9,7 +9,7 @@ export const usePedidoClienteModal = () => {
   const [selectedPedido, setSelectedPedido] = useState<PedidoClienteResponseDTO | null>(null);
   const [isEditMode, setIsEditMode] = useState(false);
 
-  const form = useForm<PedidoClienteFormData>({
+  const form = useForm<PedidoClienteFormInput, unknown, PedidoClienteFormData>({
     resolver: zodResolver(pedidoClienteFormSchema),
     defaultValues: {
       observaciones: '',
@@ -80,7 +80,7 @@ export const usePedidoClienteModal = () => {
   }, [form]);
 
   // Obtener valores del formulario
-  const getFormValues = useCallback((): PedidoClienteFormData | null => {
+  const getFormValues = useCallback((): PedidoClienteFormInput | null => {
     if (!form.formState.isValid) return null;
     return form.getValues();
   }, [form]);

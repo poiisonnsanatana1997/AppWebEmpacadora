@@ -1,6 +1,6 @@
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { cajasFormSchema, type CajasFormData } from '../../schemas/cajasFormSchema';
+import { cajasFormSchema, type CajasFormData, type CajasFormInput } from '../../schemas/cajasFormSchema';
 import { CajasService } from '@/services/cajas.service';
 import { toast } from 'sonner';
 import { useState } from 'react';
@@ -16,7 +16,7 @@ interface ResumenCajas {
 export const useCajasForm = (clasificacionId: number, onSuccess?: (tipo: string, cantidad: number) => void, resumenCajas?: ResumenCajas) => {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const form = useForm<CajasFormData>({
+  const form = useForm<CajasFormInput, unknown, CajasFormData>({
     resolver: zodResolver(cajasFormSchema),
     defaultValues: {
       tipo: undefined as any,

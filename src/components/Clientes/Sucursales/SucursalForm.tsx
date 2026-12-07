@@ -8,7 +8,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Switch } from '../../ui/switch';
 import { DialogFooter } from '../../ui/dialog';
 import { Loader2 } from 'lucide-react';
-import { crearSucursalSchema, actualizarSucursalSchema, CrearSucursalFormData, ActualizarSucursalFormData } from '../../../schemas/sucursalFormSchema';
+import { crearSucursalSchema, actualizarSucursalSchema, CrearSucursalFormData, ActualizarSucursalFormData, CrearSucursalFormInput, ActualizarSucursalFormInput } from '../../../schemas/sucursalFormSchema';
 import { SucursalDTO } from '../../../types/Sucursales/sucursales.types';
 
 interface SucursalFormProps {
@@ -29,7 +29,7 @@ export const SucursalForm: React.FC<SucursalFormProps> = ({
   const isEditing = !!sucursal;
   const schema = isEditing ? actualizarSucursalSchema : crearSucursalSchema;
 
-  const form = useForm<CrearSucursalFormData | ActualizarSucursalFormData>({
+  const form = useForm<CrearSucursalFormInput | ActualizarSucursalFormInput, unknown, CrearSucursalFormData | ActualizarSucursalFormData>({
     resolver: zodResolver(schema),
     defaultValues: {
       nombre: sucursal?.nombre || '',

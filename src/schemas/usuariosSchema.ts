@@ -40,6 +40,7 @@ export const actualizarUsuarioSchema = z.object({
 
 // Tipo inferido para crear usuario
 export type CrearUsuarioFormData = z.infer<typeof crearUsuarioSchema>;
+export type CrearUsuarioFormInput = z.input<typeof crearUsuarioSchema>;
 
 // Tipo inferido para actualizar usuario
 export type ActualizarUsuarioFormData = z.infer<typeof actualizarUsuarioSchema>;

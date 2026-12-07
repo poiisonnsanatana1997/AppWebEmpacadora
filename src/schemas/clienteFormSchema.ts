@@ -34,3 +34,4 @@ export const clienteFormSchema = z.object({
 });
 
 export type ClienteFormData = z.infer<typeof clienteFormSchema>;
+export type ClienteFormInput = z.input<typeof clienteFormSchema>;

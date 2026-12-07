@@ -13,7 +13,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { CalendarIcon, PackagePlus } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
-import { pedidoClienteFormSchema, type PedidoClienteFormData } from '@/schemas/pedidoClienteFormSchema';
+import { pedidoClienteFormSchema, type PedidoClienteFormData, type PedidoClienteFormInput } from '@/schemas/pedidoClienteFormSchema';
 import type { CreatePedidoClienteDTO } from '@/types/PedidoCliente/pedidoCliente.types';
 
 interface CrearPedidoClienteModalProps {
@@ -31,7 +31,7 @@ export const CrearPedidoClienteModal: React.FC<CrearPedidoClienteModalProps> = (
 }) => {
   const [calendarOpen, setCalendarOpen] = useState(false);
 
-  const form = useForm<PedidoClienteFormData>({
+  const form = useForm<PedidoClienteFormInput, unknown, PedidoClienteFormData>({
     resolver: zodResolver(pedidoClienteFormSchema),
     defaultValues: {
       observaciones: '',

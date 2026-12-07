@@ -110,9 +110,9 @@ export const ImportarOrdenesModal = ({ open, onClose, onImport }: ImportarOrdene
     onClose();
   };
 
-  const descargarPlantilla = () => {
+  const descargarPlantilla = async () => {
     try {
-      generarPlantillaOrdenesEntrada();
+      await generarPlantillaOrdenesEntrada();
     } catch (error) {
       console.error('Error al generar la plantilla:', error);
       setError('Error al generar la plantilla. Por favor, intente nuevamente.');

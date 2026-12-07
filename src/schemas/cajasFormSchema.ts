@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
 export const cajasFormSchema = z.object({
-  tipo: z.enum(['XL', 'L', 'M', 'S']).optional().refine((val) => val !== undefined, {
-    message: "❌ Debes seleccionar un tipo de caja"
+  tipo: z.enum(['XL', 'L', 'M', 'S'], {
+    error: (iss) => (iss.input === undefined ? "❌ Debes seleccionar un tipo de caja" : undefined)
   }),
-  cantidad: z.coerce.number()
+  cantidad: z.coerce.number<number>()
     .min(-1000, "❌ El ajuste mínimo permitido es -1000 cajas")
     .max(1000, "❌ El ajuste máximo permitido es 1000 cajas"),
   idClasificacion: z.number().optional()
@@ -13,8 +13,8 @@ export const cajasFormSchema = z.object({
 // Esquema dinámico que valida contra el resumen de cajas
 export const createCajasFormSchemaWithValidation = (resumenCajas: any) => {
   return z.object({
-    tipo: z.enum(['XL', 'L', 'M', 'S']).optional().refine((val) => val !== undefined, {
-      message: "❌ Debes seleccionar un tipo de caja"
+    tipo: z.enum(['XL', 'L', 'M', 'S'], {
+      error: (iss) => (iss.input === undefined ? "❌ Debes seleccionar un tipo de caja" : undefined)
     }),
     cantidad: z.coerce.number()
       .min(-1000, "❌ El ajuste mínimo permitido es -1000 cajas")
@@ -28,4 +28,5 @@ export const createCajasFormSchemaWithValidation = (resumenCajas: any) => {
   });
 };
 
-export type CajasFormData = z.infer<typeof cajasFormSchema>; 
+export type CajasFormData = z.infer<typeof cajasFormSchema>;
+export type CajasFormInput = z.input<typeof cajasFormSchema>; 

@@ -7,17 +7,17 @@ export const pedidoClienteFormSchema = z.object({
     .max(500, 'Las observaciones no pueden exceder 500 caracteres'),
   
   estatus: z.enum(['Pendiente', 'En Proceso', 'Completado', 'Cancelado'], {
-    required_error: 'Debe seleccionar un estatus',
+    error: (iss) => (iss.input === undefined ? 'Debe seleccionar un estatus' : undefined),
   }),
   
   fechaEmbarque: z.date().optional(),
   
   idSucursal: z.number({
-    required_error: 'Debe seleccionar una sucursal',
+    error: (iss) => (iss.input === undefined ? 'Debe seleccionar una sucursal' : undefined),
   }).min(1, 'Debe seleccionar una sucursal'),
   
   idCliente: z.number({
-    required_error: 'Debe seleccionar un cliente',
+    error: (iss) => (iss.input === undefined ? 'Debe seleccionar un cliente' : undefined),
   }).min(1, 'Debe seleccionar un cliente'),
   
   activo: z.boolean().default(true),
@@ -36,4 +36,5 @@ export const pedidoClienteFiltersSchema = z.object({
 
 // Tipos inferidos de los esquemas
 export type PedidoClienteFormData = z.infer<typeof pedidoClienteFormSchema>;
+export type PedidoClienteFormInput = z.input<typeof pedidoClienteFormSchema>;
 export type PedidoClienteFiltersData = z.infer<typeof pedidoClienteFiltersSchema>; 

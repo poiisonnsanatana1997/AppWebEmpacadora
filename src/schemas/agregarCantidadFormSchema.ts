@@ -17,8 +17,11 @@ export const agregarCantidadFormSchema = z.object({
     .max(50, "❌ El código UPC no puede exceder 50 caracteres")
     .optional(),
   estadoTarima: z.enum(['parcial', 'completo'], {
-    required_error: "❌ Debes seleccionar el estado de la tarima",
-    invalid_type_error: "❌ Estado de tarima inválido"
+    error: (iss) => {
+      if (iss.input === undefined) return "❌ Debes seleccionar el estado de la tarima";
+      if (typeof iss.input !== 'string') return "❌ Estado de tarima inválido";
+      return undefined;
+    }
   })
 });
 
