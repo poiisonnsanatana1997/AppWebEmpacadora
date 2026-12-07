@@ -23,6 +23,9 @@ export interface ComboboxProps {
   placeholder?: string
   emptyText?: string
   className?: string
+  id?: string
+  "aria-describedby"?: string
+  "aria-invalid"?: React.AriaAttributes["aria-invalid"]
 }
 
 export function Combobox({
@@ -32,6 +35,9 @@ export function Combobox({
   placeholder = "Seleccionar...",
   emptyText = "No se encontraron resultados.",
   className,
+  id,
+  "aria-describedby": ariaDescribedBy,
+  "aria-invalid": ariaInvalid,
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -42,6 +48,9 @@ export function Combobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          id={id}
+          aria-describedby={ariaDescribedBy}
+          aria-invalid={ariaInvalid}
           className={cn("w-full justify-between", className)}
         >
           {value
