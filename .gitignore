@@ -26,3 +26,6 @@ dist-ssr
 # Windows reserved device names
 nul
 nul.txt
+
+# Variables locales de Docker Compose (ver docker/.env.example)
+docker/.env

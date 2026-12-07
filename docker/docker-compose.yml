@@ -1,0 +1,54 @@
+# Pila local de Empacadora: PostgreSQL, API (ASP.NET Core) y web (nginx).
+# Requiere los clones hermanos AppWebEmpacadora y ApiEmpacadora en la misma carpeta
+# y un archivo docker/.env creado a partir de docker/.env.example (ver docker/README.md).
+name: empacadora-local
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: empacadora
+      POSTGRES_USER: empacadora
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en docker/.env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U empacadora -d empacadora"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  api:
+    build:
+      context: ../../ApiEmpacadora
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:5000
+      ConnectionStrings__DefaultConnection: Host=db;Port=5432;Database=empacadora;Username=empacadora;Password=${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en docker/.env}
+      Database__ApplyMigrationsOnStartup: "true"
+      Jwt__Key: ${JWT_KEY:?Define JWT_KEY en docker/.env}
+      Jwt__Issuer: Empacadora.Local
+      Jwt__Audience: Empacadora.Local
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-5000}:5000"
+    volumes:
+      - api-uploads:/app/wwwroot/uploads
+      - api-data-protection:/root/.aspnet/DataProtection-Keys
+
+  web:
+    build:
+      context: ..
+      args:
+        VITE_API_BASE_URL: /api
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-3000}:80"
+
+volumes:
+  postgres-data:
+  api-uploads:
+  api-data-protection:

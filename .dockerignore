@@ -5,3 +5,4 @@ dist
 .claude
 .interface-design
 npm-debug.log*
+docker/.env
