@@ -42,6 +42,21 @@ export function Combobox({
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false)
 
+  // Con la lista abierta, Escape solo cierra la lista y no el Dialog que la contiene.
+  // El Dialog y el Popover usan copias distintas de @radix-ui/react-dismissable-layer,
+  // así que ambos atienden Escape; este oyente en window (captura) se adelanta a los dos.
+  // Se puede retirar si se unifica esa dependencia.
+  React.useEffect(() => {
+    if (!open) return
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return
+      event.stopPropagation()
+      setOpen(false)
+    }
+    window.addEventListener("keydown", handleKeyDown, true)
+    return () => window.removeEventListener("keydown", handleKeyDown, true)
+  }, [open])
+
   return (
     <Popover open={open} onOpenChange={setOpen} modal>
       <PopoverTrigger asChild>
